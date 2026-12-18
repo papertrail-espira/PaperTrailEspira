@@ -16,26 +16,31 @@
   --r:10px;--shadow:0 4px 18px rgba(16,24,40,.07),0 1px 3px rgba(16,24,40,.04);
 }
 body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;background:#F4F6F8;color:var(--text);height:100vh;overflow:hidden}
-#app{display:flex;flex-direction:column;height:100vh}
-#topbar{height:60px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
-#topbar h1{font-size:17px;font-weight:600;color:var(--blue)}
-#topbar .sub{font-size:11px;color:var(--muted)}
-#topbar .spacer{flex:1}
-#topbar .who{font-size:12px;color:var(--muted)}
+#app{display:flex;height:100vh}
+#sidebar{width:210px;background:#F9F9F9;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;padding-top:20px}
+#logo-area{padding:0 20px 22px}
+.logo-main{font-size:18px;font-weight:600;color:var(--blue);letter-spacing:-.3px;line-height:1.1}
+.logo-sub{font-size:10.5px;color:var(--muted);margin-top:4px}
+#nav{padding:6px 0;flex:1}
+.nav-item{display:flex;align-items:center;padding:9px 20px 9px 17px;border-left:3px solid transparent;color:var(--blue);cursor:pointer;transition:background .15s,border-color .15s;font-size:13px;user-select:none;border-radius:0 8px 8px 0;margin-right:12px}
+.nav-item:hover{background:#F3F4F6}
+.nav-item.on{background:var(--accent-soft);color:var(--accent);font-weight:600;border-left-color:var(--accent)}
+#sidebar-ftr{padding:14px 20px;border-top:1px solid var(--border)}
+#sidebar-ftr .who{font-size:11px;color:var(--muted);display:block;margin-bottom:8px;word-break:break-all}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#topbar{height:56px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
+#topbar .ttl{font-size:15px;font-weight:600;color:var(--blue);flex:1}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;white-space:nowrap}
 .btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-mid)}
 .btn-secondary{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn-secondary:hover{background:var(--blue-light)}
 .btn-danger{background:var(--red-bg);color:var(--red-txt);border:1px solid #f5c6cb}.btn-danger:hover{background:#f5c6cb}
 .btn-sm{padding:5px 10px;font-size:12px}
-#tabs{display:flex;background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;gap:2px;flex-shrink:0}
-.tab{padding:13px 16px;border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
-.tab:hover{color:var(--blue)}.tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
 #content{flex:1;overflow-y:auto;padding:18px 24px}
 .view{display:none}.view.on{display:block}
 .view-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .view-hdr h2{font-size:15px;font-weight:600;color:var(--blue);flex:1}
 /* swimlane */
-.swim-board{display:flex;gap:14px;align-items:flex-start;height:calc(100vh - 220px)}
+.swim-board{display:flex;gap:14px;align-items:flex-start;height:calc(100vh - 176px)}
 .swim-lane{flex:1 1 0;min-width:0;border-radius:var(--r);border:1px solid var(--border);display:flex;flex-direction:column;height:100%;background:var(--white);box-shadow:var(--shadow)}
 .swim-lane-header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);flex-shrink:0;border-radius:var(--r) var(--r) 0 0}
 .swim-lane-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
@@ -96,23 +101,25 @@ th.amt{text-align:right}
 <body>
 <div id="app">
 
-<div id="topbar">
-  <div>
-    <h1>PaperTrail</h1>
-    <div class="sub">Espira — Document &amp; payment tracking</div>
+<nav id="sidebar">
+  <div id="logo-area">
+    <div class="logo-main">PaperTrail</div>
+    <div class="logo-sub">Espira</div>
   </div>
-  <div class="spacer"></div>
-  <span class="who">Signed in as <span id="user-email">—</span></span>
-  <button class="btn btn-secondary btn-sm" onclick="doLogout()">Sign out</button>
-</div>
+  <div id="nav">
+    <div class="nav-item on" data-view="emeses" onclick="switchTab('emeses')">Issued Invoices</div>
+    <div class="nav-item" data-view="rebudes" onclick="switchTab('rebudes')">Received Invoices</div>
+    <div class="nav-item" data-view="nomines" onclick="switchTab('nomines')">Payroll</div>
+    <div class="nav-item" data-view="tributs" onclick="switchTab('tributs')">Taxes</div>
+  </div>
+  <div id="sidebar-ftr">
+    <span class="who">Signed in as <span id="user-email">—</span></span>
+    <button class="btn btn-secondary btn-sm" onclick="doLogout()" style="width:100%">Sign out</button>
+  </div>
+</nav>
 
-<div id="tabs">
-  <button class="tab on" data-view="emeses" onclick="switchTab('emeses')">Issued Invoices</button>
-  <button class="tab" data-view="rebudes" onclick="switchTab('rebudes')">Received Invoices</button>
-  <button class="tab" data-view="nomines" onclick="switchTab('nomines')">Payroll</button>
-  <button class="tab" data-view="tributs" onclick="switchTab('tributs')">Taxes</button>
-</div>
-
+<div id="main">
+<div id="topbar"><span class="ttl">Document &amp; payment tracking</span></div>
 <div id="content">
 
   <div class="view on" id="view-emeses">
@@ -157,6 +164,7 @@ th.amt{text-align:right}
     </table></div></div>
   </div>
 
+</div>
 </div>
 </div>
 
@@ -322,7 +330,7 @@ function fmtDate(d){ if(!d) return '—'; const dt=new Date(d+'T00:00:00'); retu
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 
 function switchTab(view){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.view===view));
+  document.querySelectorAll('.nav-item').forEach(t=>t.classList.toggle('on', t.dataset.view===view));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+view));
 }
 
