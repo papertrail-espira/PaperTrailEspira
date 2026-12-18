@@ -86,6 +86,10 @@ th.amt{text-align:right}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}
 .bg{background:var(--green-bg);color:var(--green-txt)}
 .br{background:var(--red-bg);color:var(--red-txt)}
+.badge-notes{background:var(--accent);color:#fff}
+.main-tbl tbody tr.has-notes td{background:var(--accent-soft)}
+.main-tbl tbody tr.has-notes:hover td{background:#DCE9FF}
+.swim-card-notes{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 7px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{text-align:center;padding:50px 20px;color:var(--muted)}
 /* modal */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
@@ -416,6 +420,7 @@ function cardHtmlEmesa(p){
   return `<div class="swim-card${gaps.length?' has-gap':''}" draggable="true" data-id="${p.id}">
     <div class="swim-card-top">
       <span class="swim-card-id">#${p.id}</span>
+      ${p.notes?`<span class="badge badge-notes">Notes</span>`:''}
       ${p.ref_banc?`<span class="swim-card-ref">${p.ref_banc}</span>`:''}
       <button class="icon-btn" title="Edit" onclick="event.stopPropagation();openEmesaModal(${p.id})">✎</button>
     </div>
@@ -425,6 +430,7 @@ function cardHtmlEmesa(p){
       <span class="swim-card-amt">${fmtMoney(emesaAmount(p))} ${p.divisa||'EUR'}</span>
     </div>
     ${gaps.length?`<div class="swim-card-gap" title="Missing: ${gaps.join(', ')}">⚠️ Missing ${gaps.join(', ')}</div>`:''}
+    ${p.notes?`<div class="swim-card-notes" title="${p.notes.replace(/"/g,'&quot;')}">📝 ${p.notes}</div>`:''}
   </div>`;
 }
 async function dropOnLaneEmesa(laneKey){
@@ -560,6 +566,7 @@ function cardHtmlRebuda(p){
   return `<div class="swim-card${gaps.length?' has-gap':''}" draggable="true" data-id="${p.id}">
     <div class="swim-card-top">
       <span class="swim-card-id">#${p.id}</span>
+      ${p.notes?`<span class="badge badge-notes">Notes</span>`:''}
       ${p.ref_banc?`<span class="swim-card-ref">${p.ref_banc}</span>`:''}
       <button class="icon-btn" title="Edit" onclick="event.stopPropagation();openRebudaModal(${p.id})">✎</button>
     </div>
@@ -569,6 +576,7 @@ function cardHtmlRebuda(p){
       <span class="swim-card-amt">${fmtMoney(rebudaAmount(p))} ${p.divisa||'EUR'}</span>
     </div>
     ${gaps.length?`<div class="swim-card-gap" title="Missing: ${gaps.join(', ')}">⚠️ Missing ${gaps.join(', ')}</div>`:''}
+    ${p.notes?`<div class="swim-card-notes" title="${p.notes.replace(/"/g,'&quot;')}">📝 ${p.notes}</div>`:''}
   </div>`;
 }
 async function dropOnLaneRebuda(laneKey){
@@ -701,8 +709,8 @@ function renderNomines(){
   renderStatsNomines(rows);
   const tb=document.querySelector('#tbl-nomines tbody');
   if(!rows.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No payroll entries yet.</td></tr>`; return; }
-  tb.innerHTML=rows.map(n=>`<tr onclick="openNominaModal(${n.id})">
-    <td>${n.treballador||'—'}</td>
+  tb.innerHTML=rows.map(n=>`<tr class="${n.notes?'has-notes':''}" onclick="openNominaModal(${n.id})">
+    <td>${n.treballador||'—'}${n.notes?` <span class="badge badge-notes" title="${n.notes.replace(/"/g,'&quot;')}">Notes</span>`:''}</td>
     <td>${n.periode||'—'}</td>
     <td class="amt">${fmtMoney(n.import_brut)}</td>
     <td class="amt">${fmtMoney(n.import_net)}</td>
@@ -776,8 +784,8 @@ function renderTributs(){
   renderStatsTributs(rows);
   const tb=document.querySelector('#tbl-tributs tbody');
   if(!rows.length){ tb.innerHTML=`<tr><td colspan="6" class="empty">No tax entries yet.</td></tr>`; return; }
-  tb.innerHTML=rows.map(t=>`<tr onclick="openTributModal(${t.id})">
-    <td>${t.concepte||'—'}</td>
+  tb.innerHTML=rows.map(t=>`<tr class="${t.notes?'has-notes':''}" onclick="openTributModal(${t.id})">
+    <td>${t.concepte||'—'}${t.notes?` <span class="badge badge-notes" title="${t.notes.replace(/"/g,'&quot;')}">Notes</span>`:''}</td>
     <td>${t.periode||'—'}</td>
     <td class="amt">${fmtMoney(t.import)}</td>
     <td><span class="badge ${t.estat==='pagat'?'bg':'br'}">${t.estat==='pagat'?'Paid':'Pending'}</span></td>
