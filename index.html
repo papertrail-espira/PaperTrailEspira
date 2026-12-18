@@ -89,6 +89,10 @@ th.amt{text-align:right}
 .badge-notes{background:var(--accent);color:#fff}
 .badge-org-hisenda{background:var(--blue);color:#fff}
 .badge-org-tgss{background:#7C3AED;color:#fff}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:#fff;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button.on{background:var(--accent);color:#fff}
 .main-tbl tbody tr.has-notes td{background:var(--accent-soft)}
 .main-tbl tbody tr.has-notes:hover td{background:#DCE9FF}
 .swim-card-notes{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 7px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -197,6 +201,11 @@ th.amt{text-align:right}
       <button class="btn btn-primary btn-sm" onclick="openTributModal(null)">+ New</button>
     </div>
     <div class="filter-bar">
+      <div class="seg" id="tr-org-filter">
+        <button class="on" data-org="" onclick="setTributsOrg('')">All</button>
+        <button data-org="Hisenda" onclick="setTributsOrg('Hisenda')">Hisenda</button>
+        <button data-org="TGSS" onclick="setTributsOrg('TGSS')">TGSS</button>
+      </div>
       <label>From</label><input type="date" id="tr-f-from" onchange="renderTributs()">
       <label>To</label><input type="date" id="tr-f-to" onchange="renderTributs()">
       <button class="btn btn-secondary btn-sm" onclick="clearFilter('tr')">Clear</button>
@@ -763,14 +772,19 @@ async function deleteNomina(){
 }
 
 /* ───────── TRIBUTS ───────── */
-let allTributs=[], curTributId=null;
+let allTributs=[], curTributId=null, tributsOrgFilter='';
 async function loadTributs(){
   try{ allTributs=await sbGet('tributs','select=*&order=id.desc'); renderTributs(); }
   catch(e){ toast('Error: '+e.message,'err'); allTributs=[]; renderTributs(); }
 }
+function setTributsOrg(org){
+  tributsOrgFilter=org;
+  document.querySelectorAll('#tr-org-filter button').forEach(b=>b.classList.toggle('on', b.dataset.org===org));
+  renderTributs();
+}
 function getFilteredTributs(){
   const from=document.getElementById('tr-f-from').value, to=document.getElementById('tr-f-to').value;
-  return allTributs.filter(t=>inRange(t.data_pagament, from, to));
+  return allTributs.filter(t=>inRange(t.data_pagament, from, to) && (!tributsOrgFilter || (t.organisme||'Hisenda')===tributsOrgFilter));
 }
 function renderStatsTributs(rows){
   const total=rows.reduce((s,t)=>s+Number(t.import||0),0);
