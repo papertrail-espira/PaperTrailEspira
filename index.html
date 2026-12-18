@@ -118,7 +118,7 @@ th.amt{text-align:right}
   <div class="view on" id="view-emeses">
     <div class="view-hdr">
       <h2>Issued Invoices (Emeses)</h2>
-      <button class="btn btn-secondary btn-sm" onclick="exportCsv('emeses')">⬇ Export CSV</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportCsv('emeses')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openEmesaModal(null)">+ New</button>
     </div>
     <div id="swim-emeses"></div>
@@ -127,7 +127,7 @@ th.amt{text-align:right}
   <div class="view" id="view-rebudes">
     <div class="view-hdr">
       <h2>Received Invoices (Rebudes)</h2>
-      <button class="btn btn-secondary btn-sm" onclick="exportCsv('rebudes')">⬇ Export CSV</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportCsv('rebudes')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openRebudaModal(null)">+ New</button>
     </div>
     <div id="swim-rebudes"></div>
@@ -136,7 +136,7 @@ th.amt{text-align:right}
   <div class="view" id="view-nomines">
     <div class="view-hdr">
       <h2>Payroll (Nòmines)</h2>
-      <button class="btn btn-secondary btn-sm" onclick="exportCsv('nomines')">⬇ Export CSV</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportCsv('nomines')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openNominaModal(null)">+ New</button>
     </div>
     <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-nomines">
@@ -148,7 +148,7 @@ th.amt{text-align:right}
   <div class="view" id="view-tributs">
     <div class="view-hdr">
       <h2>Taxes (Tributs)</h2>
-      <button class="btn btn-secondary btn-sm" onclick="exportCsv('tributs')">⬇ Export CSV</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportCsv('tributs')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openTributModal(null)">+ New</button>
     </div>
     <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-tributs">
@@ -305,6 +305,7 @@ th.amt{text-align:right}
 
 <div id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/neon-client.js"></script>
 <script>
 requireAuth();
@@ -676,32 +677,30 @@ async function deleteTribut(){
   catch(e){ toast('Error: '+e.message,'err'); }
 }
 
-/* ───────── CSV EXPORT ───────── */
-function csvEscape(v){ if(v==null) return ''; const s=String(v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
-function downloadCsv(filename, rows){
-  const csv=rows.map(r=>r.map(csvEscape).join(',')).join('\r\n');
-  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url; a.download=filename; a.click();
-  URL.revokeObjectURL(url);
+/* ───────── EXCEL EXPORT ───────── */
+function downloadXlsx(filename, sheetName, rows){
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, filename);
 }
 function exportCsv(which){
   if(which==='emeses'){
     const rows=[['ID','Client','Description','Phase','Proforma date','Proforma number','Proforma amount','Invoice date','Invoice number','Invoice amount','Currency','Collection date','Collected amount','Bank ref','Notes']];
     allEmeses.forEach(p=>rows.push([p.id,p.client,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_cobrament,p.import_cobrat,p.ref_banc,p.notes]));
-    downloadCsv('papertrail_issued_invoices.csv', rows);
+    downloadXlsx('papertrail_issued_invoices.xlsx', 'Issued invoices', rows);
   } else if(which==='rebudes'){
     const rows=[['ID','Supplier','Description','Phase','Proforma date','Proforma number','Proforma amount','Invoice date','Invoice number','Invoice amount','Currency','Payment date','Paid amount','Bank ref','Notes']];
     allRebudes.forEach(p=>rows.push([p.id,p.proveidor,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_payment,p.import_pagat,p.ref_banc,p.notes]));
-    downloadCsv('papertrail_received_invoices.csv', rows);
+    downloadXlsx('papertrail_received_invoices.xlsx', 'Received invoices', rows);
   } else if(which==='nomines'){
     const rows=[['ID','Worker','Period','Gross','Net','Status','Payment date','Bank ref','Notes']];
     allNomines.forEach(n=>rows.push([n.id,n.treballador,n.periode,n.import_brut,n.import_net,n.estat,n.data_pagament,n.ref_banc,n.notes]));
-    downloadCsv('papertrail_payroll.csv', rows);
+    downloadXlsx('papertrail_payroll.xlsx', 'Payroll', rows);
   } else if(which==='tributs'){
     const rows=[['ID','Concept','Period','Amount','Status','Payment date','Bank ref','Notes']];
     allTributs.forEach(t=>rows.push([t.id,t.concepte,t.periode,t.import,t.estat,t.data_pagament,t.ref_banc,t.notes]));
-    downloadCsv('papertrail_taxes.csv', rows);
+    downloadXlsx('papertrail_taxes.xlsx', 'Taxes', rows);
   }
 }
 
