@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaperTrail — Espira</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#F4F6F8;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.box{background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(16,24,40,.08);padding:40px;text-align:center}
+h1{font-size:20px;font-weight:600;color:#1D2433;margin-bottom:8px}
+p{color:#6B7280;font-size:13px;margin-bottom:20px}
+button{padding:8px 16px;border-radius:8px;border:1px solid #E7E9ED;background:#fff;cursor:pointer;font-size:13px}
+button:hover{background:#F9FAFB}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>PaperTrail — Espira</h1>
+  <p>Signed in as <span id="user-email">—</span></p>
+  <button onclick="doLogout()">Sign out</button>
+</div>
+<script src="js/neon-client.js"></script>
+<script>requireAuth();</script>
+</body>
+</html>
