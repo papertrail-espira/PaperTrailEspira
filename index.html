@@ -6,21 +6,710 @@
 <title>PaperTrail — Espira</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#F4F6F8;min-height:100vh;display:flex;align-items:center;justify-content:center}
-.box{background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(16,24,40,.08);padding:40px;text-align:center}
-h1{font-size:20px;font-weight:600;color:#1D2433;margin-bottom:8px}
-p{color:#6B7280;font-size:13px;margin-bottom:20px}
-button{padding:8px 16px;border-radius:8px;border:1px solid #E7E9ED;background:#fff;cursor:pointer;font-size:13px}
-button:hover{background:#F9FAFB}
+:root{
+  --blue:#00387C;--blue-mid:#1a54a0;--blue-light:#e8f0fb;--blue-dim:#d0e0f5;
+  --green:#1a8c42;--green-bg:#d4edda;--green-txt:#155724;
+  --red:#c0392b;--red-bg:#f8d7da;--red-txt:#721c24;
+  --bg:#ffffff;--white:#fff;--border:#E7E9ED;
+  --text:#1D2433;--muted:#6B7280;
+  --accent:#236EFA;--accent-soft:#EAF1FF;
+  --r:10px;--shadow:0 4px 18px rgba(16,24,40,.07),0 1px 3px rgba(16,24,40,.04);
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;background:#F4F6F8;color:var(--text);height:100vh;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+#topbar{height:60px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
+#topbar h1{font-size:17px;font-weight:600;color:var(--blue)}
+#topbar .sub{font-size:11px;color:var(--muted)}
+#topbar .spacer{flex:1}
+#topbar .who{font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-mid)}
+.btn-secondary{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn-secondary:hover{background:var(--blue-light)}
+.btn-danger{background:var(--red-bg);color:var(--red-txt);border:1px solid #f5c6cb}.btn-danger:hover{background:#f5c6cb}
+.btn-sm{padding:5px 10px;font-size:12px}
+#tabs{display:flex;background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;gap:2px;flex-shrink:0}
+.tab{padding:13px 16px;border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
+.tab:hover{color:var(--blue)}.tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+#content{flex:1;overflow-y:auto;padding:18px 24px}
+.view{display:none}.view.on{display:block}
+.view-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.view-hdr h2{font-size:15px;font-weight:600;color:var(--blue);flex:1}
+/* swimlane */
+.swim-board{display:flex;gap:14px;align-items:flex-start;height:calc(100vh - 220px)}
+.swim-lane{flex:1 1 0;min-width:0;border-radius:var(--r);border:1px solid var(--border);display:flex;flex-direction:column;height:100%;background:var(--white);box-shadow:var(--shadow)}
+.swim-lane-header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);flex-shrink:0;border-radius:var(--r) var(--r) 0 0}
+.swim-lane-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.swim-lane-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px}
+.swim-lane-count{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600;background:#F4F6F8;border-radius:10px;padding:1px 9px;flex-shrink:0}
+.swim-cards{display:flex;flex-direction:column;gap:9px;padding:10px;overflow-y:auto;flex:1;min-height:80px;transition:background .15s}
+.swim-cards.drag-over{background:var(--accent-soft)}
+.swim-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:grab;transition:border-color .15s,box-shadow .15s,transform .1s}
+.swim-card:active{cursor:grabbing}
+.swim-card.dragging{opacity:.4}
+.swim-card:hover{border-color:var(--accent);box-shadow:0 3px 10px rgba(35,110,250,.12);transform:translateY(-1px)}
+.swim-card-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.swim-card-id{font-size:11px;font-weight:600;color:var(--muted)}
+.swim-card-top .icon-btn{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--muted);font-size:12px;padding:2px 5px;border-radius:4px}
+.swim-card-top .icon-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.swim-card-name{font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.35}
+.swim-card-sub{font-size:11px;color:var(--muted);margin-bottom:6px}
+.swim-card-bottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+.swim-card-amt{font-weight:600;color:var(--text)}
+.swim-card-ref{display:inline-flex;align-items:center;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+/* table/list */
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow)}
+table.main-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.main-tbl th{padding:10px 14px;text-align:left;font-size:9px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border);white-space:nowrap}
+.main-tbl td{padding:8px 14px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
+.main-tbl tbody tr:hover td{background:#FAFBFC;cursor:pointer}
+.main-tbl tbody tr:last-child td{border-bottom:none}
+td.amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+th.amt{text-align:right}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}
+.bg{background:var(--green-bg);color:var(--green-txt)}
+.br{background:var(--red-bg);color:var(--red-txt)}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+/* modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:95vw;max-width:620px;max-height:90vh;display:flex;flex-direction:column;margin:auto}
+.modal-hdr{padding:14px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.modal-hdr h3{font-size:16px;font-weight:600;color:var(--blue);flex:1}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1;padding:0 4px}
+.modal-close:hover{color:var(--text)}
+.modal-body{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.modal-ftr{padding:12px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-shrink:0}
+.sec{font-size:11px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.8px;padding:4px 0 2px;border-bottom:1.5px solid var(--blue-dim);margin-bottom:2px;margin-top:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{padding:7px 10px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;background:#fff;color:var(--text);font-family:inherit;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,56,124,.08)}
+.fg textarea{resize:vertical;min-height:60px}
+#toast{position:fixed;bottom:22px;right:22px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:11px 18px;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:tin .3s ease;pointer-events:auto}
+.toast.ok{background:var(--green)}.toast.err{background:var(--red)}.toast.inf{background:var(--blue)}
+@keyframes tin{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>PaperTrail — Espira</h1>
-  <p>Signed in as <span id="user-email">—</span></p>
-  <button onclick="doLogout()">Sign out</button>
+<div id="app">
+
+<div id="topbar">
+  <div>
+    <h1>PaperTrail</h1>
+    <div class="sub">Espira — Document &amp; payment tracking</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="who">Signed in as <span id="user-email">—</span></span>
+  <button class="btn btn-secondary btn-sm" onclick="doLogout()">Sign out</button>
 </div>
+
+<div id="tabs">
+  <button class="tab on" data-view="emeses" onclick="switchTab('emeses')">Issued Invoices</button>
+  <button class="tab" data-view="rebudes" onclick="switchTab('rebudes')">Received Invoices</button>
+  <button class="tab" data-view="nomines" onclick="switchTab('nomines')">Payroll</button>
+  <button class="tab" data-view="tributs" onclick="switchTab('tributs')">Taxes</button>
+</div>
+
+<div id="content">
+
+  <div class="view on" id="view-emeses">
+    <div class="view-hdr">
+      <h2>Issued Invoices (Emeses)</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportCsv('emeses')">⬇ Export CSV</button>
+      <button class="btn btn-primary btn-sm" onclick="openEmesaModal(null)">+ New</button>
+    </div>
+    <div id="swim-emeses"></div>
+  </div>
+
+  <div class="view" id="view-rebudes">
+    <div class="view-hdr">
+      <h2>Received Invoices (Rebudes)</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportCsv('rebudes')">⬇ Export CSV</button>
+      <button class="btn btn-primary btn-sm" onclick="openRebudaModal(null)">+ New</button>
+    </div>
+    <div id="swim-rebudes"></div>
+  </div>
+
+  <div class="view" id="view-nomines">
+    <div class="view-hdr">
+      <h2>Payroll (Nòmines)</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportCsv('nomines')">⬇ Export CSV</button>
+      <button class="btn btn-primary btn-sm" onclick="openNominaModal(null)">+ New</button>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-nomines">
+      <thead><tr><th>Worker</th><th>Period</th><th class="amt">Gross</th><th class="amt">Net</th><th>Status</th><th>Payment date</th><th>Bank ref</th></tr></thead>
+      <tbody></tbody>
+    </table></div></div>
+  </div>
+
+  <div class="view" id="view-tributs">
+    <div class="view-hdr">
+      <h2>Taxes (Tributs)</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportCsv('tributs')">⬇ Export CSV</button>
+      <button class="btn btn-primary btn-sm" onclick="openTributModal(null)">+ New</button>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-tributs">
+      <thead><tr><th>Concept</th><th>Period</th><th class="amt">Amount</th><th>Status</th><th>Payment date</th><th>Bank ref</th></tr></thead>
+      <tbody></tbody>
+    </table></div></div>
+  </div>
+
+</div>
+</div>
+
+<!-- Emesa modal -->
+<div class="overlay" id="modal-emesa">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="em-title">Issued Invoice</h3><button class="modal-close" onclick="closeModal('modal-emesa')">&times;</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>Client</label><input id="em-client"></div>
+      <div class="fg"><label>Description</label><input id="em-descripcio"></div>
+
+      <div class="sec">Proforma Invoice</div>
+      <div class="row3">
+        <div class="fg"><label>Date</label><input type="date" id="em-data-proforma"></div>
+        <div class="fg"><label>Number</label><input id="em-num-proforma"></div>
+        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="em-import-proforma"></div>
+      </div>
+
+      <div class="sec">Commercial Invoice</div>
+      <div class="row3">
+        <div class="fg"><label>Date</label><input type="date" id="em-data-factura"></div>
+        <div class="fg"><label>Number</label><input id="em-num-factura"></div>
+        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="em-import-factura"></div>
+      </div>
+
+      <div class="sec">Collection</div>
+      <div class="row2">
+        <div class="fg"><label>Date collected</label><input type="date" id="em-data-cobrament"></div>
+        <div class="fg"><label>Amount collected</label><input type="number" step="0.01" id="em-import-cobrat"></div>
+      </div>
+
+      <div class="row2">
+        <div class="fg"><label>Currency</label><input id="em-divisa" value="EUR"></div>
+        <div class="fg"><label>Bank reference</label><input id="em-ref-banc" placeholder="e.g. movement 80"></div>
+      </div>
+      <div class="fg"><label>Notes</label><textarea id="em-notes"></textarea></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-danger btn-sm" id="em-del-btn" onclick="deleteEmesa()" style="display:none">Delete</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-secondary" onclick="closeModal('modal-emesa')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEmesa()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rebuda modal -->
+<div class="overlay" id="modal-rebuda">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="rb-title">Received Invoice</h3><button class="modal-close" onclick="closeModal('modal-rebuda')">&times;</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>Supplier</label><input id="rb-proveidor"></div>
+      <div class="fg"><label>Description</label><input id="rb-descripcio"></div>
+
+      <div class="sec">Proforma Invoice</div>
+      <div class="row3">
+        <div class="fg"><label>Date</label><input type="date" id="rb-data-proforma"></div>
+        <div class="fg"><label>Number</label><input id="rb-num-proforma"></div>
+        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="rb-import-proforma"></div>
+      </div>
+
+      <div class="sec">Commercial Invoice</div>
+      <div class="row3">
+        <div class="fg"><label>Date</label><input type="date" id="rb-data-factura"></div>
+        <div class="fg"><label>Number</label><input id="rb-num-factura"></div>
+        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="rb-import-factura"></div>
+      </div>
+
+      <div class="sec">Payment</div>
+      <div class="row2">
+        <div class="fg"><label>Date paid</label><input type="date" id="rb-data-payment"></div>
+        <div class="fg"><label>Amount paid</label><input type="number" step="0.01" id="rb-import-pagat"></div>
+      </div>
+
+      <div class="row2">
+        <div class="fg"><label>Currency</label><input id="rb-divisa" value="EUR"></div>
+        <div class="fg"><label>Bank reference</label><input id="rb-ref-banc" placeholder="e.g. movement 80"></div>
+      </div>
+      <div class="fg"><label>Notes</label><textarea id="rb-notes"></textarea></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-danger btn-sm" id="rb-del-btn" onclick="deleteRebuda()" style="display:none">Delete</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-secondary" onclick="closeModal('modal-rebuda')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRebuda()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nomina modal -->
+<div class="overlay" id="modal-nomina">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="nm-title">Payroll entry</h3><button class="modal-close" onclick="closeModal('modal-nomina')">&times;</button></div>
+    <div class="modal-body">
+      <div class="row2">
+        <div class="fg"><label>Worker</label><input id="nm-treballador"></div>
+        <div class="fg"><label>Period</label><input id="nm-periode" placeholder="e.g. 2026-12"></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label>Gross amount</label><input type="number" step="0.01" id="nm-import-brut"></div>
+        <div class="fg"><label>Net amount</label><input type="number" step="0.01" id="nm-import-net"></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label>Status</label><select id="nm-estat"><option value="pendent">Pending</option><option value="pagat">Paid</option></select></div>
+        <div class="fg"><label>Payment date</label><input type="date" id="nm-data-pagament"></div>
+      </div>
+      <div class="fg"><label>Bank reference</label><input id="nm-ref-banc"></div>
+      <div class="fg"><label>Notes</label><textarea id="nm-notes"></textarea></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-danger btn-sm" id="nm-del-btn" onclick="deleteNomina()" style="display:none">Delete</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-secondary" onclick="closeModal('modal-nomina')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNomina()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tribut modal -->
+<div class="overlay" id="modal-tribut">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="tr-title">Tax entry</h3><button class="modal-close" onclick="closeModal('modal-tribut')">&times;</button></div>
+    <div class="modal-body">
+      <div class="row2">
+        <div class="fg"><label>Concept</label><input id="tr-concepte"></div>
+        <div class="fg"><label>Period</label><input id="tr-periode" placeholder="e.g. Q4 2026"></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="tr-import"></div>
+        <div class="fg"><label>Status</label><select id="tr-estat"><option value="pendent">Pending</option><option value="pagat">Paid</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label>Payment date</label><input type="date" id="tr-data-pagament"></div>
+        <div class="fg"><label>Bank reference</label><input id="tr-ref-banc"></div>
+      </div>
+      <div class="fg"><label>Notes</label><textarea id="tr-notes"></textarea></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-danger btn-sm" id="tr-del-btn" onclick="deleteTribut()" style="display:none">Delete</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-secondary" onclick="closeModal('modal-tribut')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTribut()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
 <script src="js/neon-client.js"></script>
-<script>requireAuth();</script>
+<script>
+requireAuth();
+
+function toast(msg,type='inf'){
+  const box=document.getElementById('toast');
+  const el=document.createElement('div');
+  el.className='toast '+type; el.textContent=msg;
+  box.appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+function fmtMoney(n){ return n==null||n===''?'—':Number(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(d){ if(!d) return '—'; const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function switchTab(view){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+view));
+}
+
+/* ───────── EMESES ───────── */
+const LANES_EMESES=[
+  {key:'proforma',   label:'Proforma Invoice',    color:'#F59E0B'},
+  {key:'factura',    label:'Commercial Invoice',  color:'#236EFA'},
+  {key:'cobrament',  label:'Collected',           color:'#16A34A'},
+];
+let allEmeses=[], dragEmesaId=null;
+
+async function loadEmeses(){
+  try{ allEmeses=await sbGet('factures_emeses','select=*&order=id.desc'); renderSwimEmeses(); }
+  catch(e){ toast('Error: '+e.message,'err'); allEmeses=[]; renderSwimEmeses(); }
+}
+function emesaAmount(p){
+  if(p.fase==='cobrament') return p.import_cobrat;
+  if(p.fase==='factura') return p.import_factura;
+  return p.import_proforma;
+}
+function cardHtmlEmesa(p){
+  return `<div class="swim-card" draggable="true" data-id="${p.id}">
+    <div class="swim-card-top">
+      <span class="swim-card-id">#${p.id}</span>
+      ${p.ref_banc?`<span class="swim-card-ref">${p.ref_banc}</span>`:''}
+      <button class="icon-btn" title="Edit" onclick="event.stopPropagation();openEmesaModal(${p.id})">✎</button>
+    </div>
+    <div class="swim-card-name" title="${p.descripcio||''}">${p.descripcio||'—'}</div>
+    <div class="swim-card-sub">${p.client||'—'}</div>
+    <div class="swim-card-bottom">
+      <span class="swim-card-amt">${fmtMoney(emesaAmount(p))} ${p.divisa||'EUR'}</span>
+    </div>
+  </div>`;
+}
+async function dropOnLaneEmesa(laneKey){
+  const id=dragEmesaId; dragEmesaId=null;
+  if(!id) return;
+  const p=allEmeses.find(x=>x.id==id);
+  if(!p||p.fase===laneKey) return;
+  const data={fase:laneKey};
+  if(laneKey==='cobrament' && !p.data_cobrament) data.data_cobrament=new Date().toISOString().split('T')[0];
+  try{ await sbPatch('factures_emeses',id,data); toast('Moved to '+laneKey,'ok'); await loadEmeses(); }
+  catch(e){ toast('Error: '+e.message,'err'); }
+}
+function renderSwimEmeses(){
+  const byLane={}; LANES_EMESES.forEach(l=>byLane[l.key]=[]);
+  allEmeses.forEach(p=>{ const k=p.fase||'proforma'; (byLane[k]=byLane[k]||[]).push(p); });
+  const wrap=document.getElementById('swim-emeses');
+  wrap.innerHTML=`<div class="swim-board">${LANES_EMESES.map(lane=>{
+    const items=byLane[lane.key]||[];
+    return `<div class="swim-lane">
+      <div class="swim-lane-header" style="border-top:3px solid ${lane.color}">
+        <span class="swim-lane-dot" style="background:${lane.color}"></span>
+        <span class="swim-lane-name" style="color:${lane.color}">${lane.label}</span>
+        <span class="swim-lane-count">${items.length}</span>
+      </div>
+      <div class="swim-cards" data-lane="${lane.key}">${items.map(cardHtmlEmesa).join('')}</div>
+    </div>`;
+  }).join('')}</div>`;
+  wrap.querySelectorAll('.swim-cards').forEach(zone=>{
+    zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', ()=>zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e=>{ e.preventDefault(); zone.classList.remove('drag-over'); dropOnLaneEmesa(zone.dataset.lane); });
+  });
+  wrap.querySelectorAll('.swim-card').forEach(card=>{
+    card.addEventListener('dragstart', ()=>{ dragEmesaId=card.dataset.id; card.classList.add('dragging'); });
+    card.addEventListener('dragend', ()=>card.classList.remove('dragging'));
+    card.addEventListener('click', ()=>openEmesaModal(card.dataset.id));
+  });
+}
+let curEmesaId=null;
+function openEmesaModal(id){
+  curEmesaId=id?Number(id):null;
+  const p=curEmesaId?allEmeses.find(x=>x.id===curEmesaId):null;
+  document.getElementById('em-title').textContent=p?('Issued Invoice #'+p.id):'New Issued Invoice';
+  document.getElementById('em-client').value=p?.client||'';
+  document.getElementById('em-descripcio').value=p?.descripcio||'';
+  document.getElementById('em-data-proforma').value=p?.data_proforma||'';
+  document.getElementById('em-num-proforma').value=p?.num_proforma||'';
+  document.getElementById('em-import-proforma').value=p?.import_proforma??'';
+  document.getElementById('em-data-factura').value=p?.data_factura||'';
+  document.getElementById('em-num-factura').value=p?.num_factura||'';
+  document.getElementById('em-import-factura').value=p?.import_factura??'';
+  document.getElementById('em-data-cobrament').value=p?.data_cobrament||'';
+  document.getElementById('em-import-cobrat').value=p?.import_cobrat??'';
+  document.getElementById('em-divisa').value=p?.divisa||'EUR';
+  document.getElementById('em-ref-banc').value=p?.ref_banc||'';
+  document.getElementById('em-notes').value=p?.notes||'';
+  document.getElementById('em-del-btn').style.display=p?'':'none';
+  document.getElementById('modal-emesa').classList.add('open');
+}
+async function saveEmesa(){
+  const data={
+    client:document.getElementById('em-client').value.trim(),
+    descripcio:document.getElementById('em-descripcio').value.trim(),
+    data_proforma:document.getElementById('em-data-proforma').value||null,
+    num_proforma:document.getElementById('em-num-proforma').value.trim()||null,
+    import_proforma:document.getElementById('em-import-proforma').value||null,
+    data_factura:document.getElementById('em-data-factura').value||null,
+    num_factura:document.getElementById('em-num-factura').value.trim()||null,
+    import_factura:document.getElementById('em-import-factura').value||null,
+    data_cobrament:document.getElementById('em-data-cobrament').value||null,
+    import_cobrat:document.getElementById('em-import-cobrat').value||null,
+    divisa:document.getElementById('em-divisa').value.trim()||'EUR',
+    ref_banc:document.getElementById('em-ref-banc').value.trim()||null,
+    notes:document.getElementById('em-notes').value.trim()||null,
+  };
+  if(!data.client){ toast('Client is required','err'); return; }
+  try{
+    if(curEmesaId){ await sbPatch('factures_emeses',curEmesaId,data); }
+    else{ data.fase='proforma'; await sbPost('factures_emeses',data); }
+    toast('Saved','ok'); closeModal('modal-emesa'); await loadEmeses();
+  }catch(e){ toast('Error: '+e.message,'err'); }
+}
+async function deleteEmesa(){
+  if(!curEmesaId) return;
+  if(!confirm('Delete this issued invoice record?')) return;
+  try{ await sbDel('factures_emeses',curEmesaId); toast('Deleted','ok'); closeModal('modal-emesa'); await loadEmeses(); }
+  catch(e){ toast('Error: '+e.message,'err'); }
+}
+
+/* ───────── REBUDES ───────── */
+const LANES_REBUDES=[
+  {key:'proforma',  label:'Proforma Invoice',    color:'#F59E0B'},
+  {key:'factura',   label:'Commercial Invoice',  color:'#236EFA'},
+  {key:'payment',   label:'Paid',                color:'#16A34A'},
+];
+let allRebudes=[], dragRebudaId=null;
+
+async function loadRebudes(){
+  try{ allRebudes=await sbGet('factures_rebudes','select=*&order=id.desc'); renderSwimRebudes(); }
+  catch(e){ toast('Error: '+e.message,'err'); allRebudes=[]; renderSwimRebudes(); }
+}
+function rebudaAmount(p){
+  if(p.fase==='payment') return p.import_pagat;
+  if(p.fase==='factura') return p.import_factura;
+  return p.import_proforma;
+}
+function cardHtmlRebuda(p){
+  return `<div class="swim-card" draggable="true" data-id="${p.id}">
+    <div class="swim-card-top">
+      <span class="swim-card-id">#${p.id}</span>
+      ${p.ref_banc?`<span class="swim-card-ref">${p.ref_banc}</span>`:''}
+      <button class="icon-btn" title="Edit" onclick="event.stopPropagation();openRebudaModal(${p.id})">✎</button>
+    </div>
+    <div class="swim-card-name" title="${p.descripcio||''}">${p.descripcio||'—'}</div>
+    <div class="swim-card-sub">${p.proveidor||'—'}</div>
+    <div class="swim-card-bottom">
+      <span class="swim-card-amt">${fmtMoney(rebudaAmount(p))} ${p.divisa||'EUR'}</span>
+    </div>
+  </div>`;
+}
+async function dropOnLaneRebuda(laneKey){
+  const id=dragRebudaId; dragRebudaId=null;
+  if(!id) return;
+  const p=allRebudes.find(x=>x.id==id);
+  if(!p||p.fase===laneKey) return;
+  const data={fase:laneKey};
+  if(laneKey==='payment' && !p.data_payment) data.data_payment=new Date().toISOString().split('T')[0];
+  try{ await sbPatch('factures_rebudes',id,data); toast('Moved to '+laneKey,'ok'); await loadRebudes(); }
+  catch(e){ toast('Error: '+e.message,'err'); }
+}
+function renderSwimRebudes(){
+  const byLane={}; LANES_REBUDES.forEach(l=>byLane[l.key]=[]);
+  allRebudes.forEach(p=>{ const k=p.fase||'proforma'; (byLane[k]=byLane[k]||[]).push(p); });
+  const wrap=document.getElementById('swim-rebudes');
+  wrap.innerHTML=`<div class="swim-board">${LANES_REBUDES.map(lane=>{
+    const items=byLane[lane.key]||[];
+    return `<div class="swim-lane">
+      <div class="swim-lane-header" style="border-top:3px solid ${lane.color}">
+        <span class="swim-lane-dot" style="background:${lane.color}"></span>
+        <span class="swim-lane-name" style="color:${lane.color}">${lane.label}</span>
+        <span class="swim-lane-count">${items.length}</span>
+      </div>
+      <div class="swim-cards" data-lane="${lane.key}">${items.map(cardHtmlRebuda).join('')}</div>
+    </div>`;
+  }).join('')}</div>`;
+  wrap.querySelectorAll('.swim-cards').forEach(zone=>{
+    zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', ()=>zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e=>{ e.preventDefault(); zone.classList.remove('drag-over'); dropOnLaneRebuda(zone.dataset.lane); });
+  });
+  wrap.querySelectorAll('.swim-card').forEach(card=>{
+    card.addEventListener('dragstart', ()=>{ dragRebudaId=card.dataset.id; card.classList.add('dragging'); });
+    card.addEventListener('dragend', ()=>card.classList.remove('dragging'));
+    card.addEventListener('click', ()=>openRebudaModal(card.dataset.id));
+  });
+}
+let curRebudaId=null;
+function openRebudaModal(id){
+  curRebudaId=id?Number(id):null;
+  const p=curRebudaId?allRebudes.find(x=>x.id===curRebudaId):null;
+  document.getElementById('rb-title').textContent=p?('Received Invoice #'+p.id):'New Received Invoice';
+  document.getElementById('rb-proveidor').value=p?.proveidor||'';
+  document.getElementById('rb-descripcio').value=p?.descripcio||'';
+  document.getElementById('rb-data-proforma').value=p?.data_proforma||'';
+  document.getElementById('rb-num-proforma').value=p?.num_proforma||'';
+  document.getElementById('rb-import-proforma').value=p?.import_proforma??'';
+  document.getElementById('rb-data-factura').value=p?.data_factura||'';
+  document.getElementById('rb-num-factura').value=p?.num_factura||'';
+  document.getElementById('rb-import-factura').value=p?.import_factura??'';
+  document.getElementById('rb-data-payment').value=p?.data_payment||'';
+  document.getElementById('rb-import-pagat').value=p?.import_pagat??'';
+  document.getElementById('rb-divisa').value=p?.divisa||'EUR';
+  document.getElementById('rb-ref-banc').value=p?.ref_banc||'';
+  document.getElementById('rb-notes').value=p?.notes||'';
+  document.getElementById('rb-del-btn').style.display=p?'':'none';
+  document.getElementById('modal-rebuda').classList.add('open');
+}
+async function saveRebuda(){
+  const data={
+    proveidor:document.getElementById('rb-proveidor').value.trim(),
+    descripcio:document.getElementById('rb-descripcio').value.trim(),
+    data_proforma:document.getElementById('rb-data-proforma').value||null,
+    num_proforma:document.getElementById('rb-num-proforma').value.trim()||null,
+    import_proforma:document.getElementById('rb-import-proforma').value||null,
+    data_factura:document.getElementById('rb-data-factura').value||null,
+    num_factura:document.getElementById('rb-num-factura').value.trim()||null,
+    import_factura:document.getElementById('rb-import-factura').value||null,
+    data_payment:document.getElementById('rb-data-payment').value||null,
+    import_pagat:document.getElementById('rb-import-pagat').value||null,
+    divisa:document.getElementById('rb-divisa').value.trim()||'EUR',
+    ref_banc:document.getElementById('rb-ref-banc').value.trim()||null,
+    notes:document.getElementById('rb-notes').value.trim()||null,
+  };
+  if(!data.proveidor){ toast('Supplier is required','err'); return; }
+  try{
+    if(curRebudaId){ await sbPatch('factures_rebudes',curRebudaId,data); }
+    else{ data.fase='proforma'; await sbPost('factures_rebudes',data); }
+    toast('Saved','ok'); closeModal('modal-rebuda'); await loadRebudes();
+  }catch(e){ toast('Error: '+e.message,'err'); }
+}
+async function deleteRebuda(){
+  if(!curRebudaId) return;
+  if(!confirm('Delete this received invoice record?')) return;
+  try{ await sbDel('factures_rebudes',curRebudaId); toast('Deleted','ok'); closeModal('modal-rebuda'); await loadRebudes(); }
+  catch(e){ toast('Error: '+e.message,'err'); }
+}
+
+/* ───────── NOMINES ───────── */
+let allNomines=[], curNominaId=null;
+async function loadNomines(){
+  try{ allNomines=await sbGet('nomines','select=*&order=id.desc'); renderNomines(); }
+  catch(e){ toast('Error: '+e.message,'err'); allNomines=[]; renderNomines(); }
+}
+function renderNomines(){
+  const tb=document.querySelector('#tbl-nomines tbody');
+  if(!allNomines.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No payroll entries yet.</td></tr>`; return; }
+  tb.innerHTML=allNomines.map(n=>`<tr onclick="openNominaModal(${n.id})">
+    <td>${n.treballador||'—'}</td>
+    <td>${n.periode||'—'}</td>
+    <td class="amt">${fmtMoney(n.import_brut)}</td>
+    <td class="amt">${fmtMoney(n.import_net)}</td>
+    <td><span class="badge ${n.estat==='pagat'?'bg':'br'}">${n.estat==='pagat'?'Paid':'Pending'}</span></td>
+    <td>${fmtDate(n.data_pagament)}</td>
+    <td>${n.ref_banc||'—'}</td>
+  </tr>`).join('');
+}
+function openNominaModal(id){
+  curNominaId=id?Number(id):null;
+  const n=curNominaId?allNomines.find(x=>x.id===curNominaId):null;
+  document.getElementById('nm-title').textContent=n?('Payroll entry #'+n.id):'New payroll entry';
+  document.getElementById('nm-treballador').value=n?.treballador||'';
+  document.getElementById('nm-periode').value=n?.periode||'';
+  document.getElementById('nm-import-brut').value=n?.import_brut??'';
+  document.getElementById('nm-import-net').value=n?.import_net??'';
+  document.getElementById('nm-estat').value=n?.estat||'pendent';
+  document.getElementById('nm-data-pagament').value=n?.data_pagament||'';
+  document.getElementById('nm-ref-banc').value=n?.ref_banc||'';
+  document.getElementById('nm-notes').value=n?.notes||'';
+  document.getElementById('nm-del-btn').style.display=n?'':'none';
+  document.getElementById('modal-nomina').classList.add('open');
+}
+async function saveNomina(){
+  const data={
+    treballador:document.getElementById('nm-treballador').value.trim(),
+    periode:document.getElementById('nm-periode').value.trim()||null,
+    import_brut:document.getElementById('nm-import-brut').value||null,
+    import_net:document.getElementById('nm-import-net').value||null,
+    estat:document.getElementById('nm-estat').value,
+    data_pagament:document.getElementById('nm-data-pagament').value||null,
+    ref_banc:document.getElementById('nm-ref-banc').value.trim()||null,
+    notes:document.getElementById('nm-notes').value.trim()||null,
+  };
+  if(!data.treballador){ toast('Worker is required','err'); return; }
+  try{
+    if(curNominaId){ await sbPatch('nomines',curNominaId,data); }
+    else{ await sbPost('nomines',data); }
+    toast('Saved','ok'); closeModal('modal-nomina'); await loadNomines();
+  }catch(e){ toast('Error: '+e.message,'err'); }
+}
+async function deleteNomina(){
+  if(!curNominaId) return;
+  if(!confirm('Delete this payroll entry?')) return;
+  try{ await sbDel('nomines',curNominaId); toast('Deleted','ok'); closeModal('modal-nomina'); await loadNomines(); }
+  catch(e){ toast('Error: '+e.message,'err'); }
+}
+
+/* ───────── TRIBUTS ───────── */
+let allTributs=[], curTributId=null;
+async function loadTributs(){
+  try{ allTributs=await sbGet('tributs','select=*&order=id.desc'); renderTributs(); }
+  catch(e){ toast('Error: '+e.message,'err'); allTributs=[]; renderTributs(); }
+}
+function renderTributs(){
+  const tb=document.querySelector('#tbl-tributs tbody');
+  if(!allTributs.length){ tb.innerHTML=`<tr><td colspan="6" class="empty">No tax entries yet.</td></tr>`; return; }
+  tb.innerHTML=allTributs.map(t=>`<tr onclick="openTributModal(${t.id})">
+    <td>${t.concepte||'—'}</td>
+    <td>${t.periode||'—'}</td>
+    <td class="amt">${fmtMoney(t.import)}</td>
+    <td><span class="badge ${t.estat==='pagat'?'bg':'br'}">${t.estat==='pagat'?'Paid':'Pending'}</span></td>
+    <td>${fmtDate(t.data_pagament)}</td>
+    <td>${t.ref_banc||'—'}</td>
+  </tr>`).join('');
+}
+function openTributModal(id){
+  curTributId=id?Number(id):null;
+  const t=curTributId?allTributs.find(x=>x.id===curTributId):null;
+  document.getElementById('tr-title').textContent=t?('Tax entry #'+t.id):'New tax entry';
+  document.getElementById('tr-concepte').value=t?.concepte||'';
+  document.getElementById('tr-periode').value=t?.periode||'';
+  document.getElementById('tr-import').value=t?.import??'';
+  document.getElementById('tr-estat').value=t?.estat||'pendent';
+  document.getElementById('tr-data-pagament').value=t?.data_pagament||'';
+  document.getElementById('tr-ref-banc').value=t?.ref_banc||'';
+  document.getElementById('tr-notes').value=t?.notes||'';
+  document.getElementById('tr-del-btn').style.display=t?'':'none';
+  document.getElementById('modal-tribut').classList.add('open');
+}
+async function saveTribut(){
+  const data={
+    concepte:document.getElementById('tr-concepte').value.trim(),
+    periode:document.getElementById('tr-periode').value.trim()||null,
+    import:document.getElementById('tr-import').value||null,
+    estat:document.getElementById('tr-estat').value,
+    data_pagament:document.getElementById('tr-data-pagament').value||null,
+    ref_banc:document.getElementById('tr-ref-banc').value.trim()||null,
+    notes:document.getElementById('tr-notes').value.trim()||null,
+  };
+  if(!data.concepte){ toast('Concept is required','err'); return; }
+  try{
+    if(curTributId){ await sbPatch('tributs',curTributId,data); }
+    else{ await sbPost('tributs',data); }
+    toast('Saved','ok'); closeModal('modal-tribut'); await loadTributs();
+  }catch(e){ toast('Error: '+e.message,'err'); }
+}
+async function deleteTribut(){
+  if(!curTributId) return;
+  if(!confirm('Delete this tax entry?')) return;
+  try{ await sbDel('tributs',curTributId); toast('Deleted','ok'); closeModal('modal-tribut'); await loadTributs(); }
+  catch(e){ toast('Error: '+e.message,'err'); }
+}
+
+/* ───────── CSV EXPORT ───────── */
+function csvEscape(v){ if(v==null) return ''; const s=String(v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+function downloadCsv(filename, rows){
+  const csv=rows.map(r=>r.map(csvEscape).join(',')).join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function exportCsv(which){
+  if(which==='emeses'){
+    const rows=[['ID','Client','Description','Phase','Proforma date','Proforma number','Proforma amount','Invoice date','Invoice number','Invoice amount','Currency','Collection date','Collected amount','Bank ref','Notes']];
+    allEmeses.forEach(p=>rows.push([p.id,p.client,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_cobrament,p.import_cobrat,p.ref_banc,p.notes]));
+    downloadCsv('papertrail_issued_invoices.csv', rows);
+  } else if(which==='rebudes'){
+    const rows=[['ID','Supplier','Description','Phase','Proforma date','Proforma number','Proforma amount','Invoice date','Invoice number','Invoice amount','Currency','Payment date','Paid amount','Bank ref','Notes']];
+    allRebudes.forEach(p=>rows.push([p.id,p.proveidor,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_payment,p.import_pagat,p.ref_banc,p.notes]));
+    downloadCsv('papertrail_received_invoices.csv', rows);
+  } else if(which==='nomines'){
+    const rows=[['ID','Worker','Period','Gross','Net','Status','Payment date','Bank ref','Notes']];
+    allNomines.forEach(n=>rows.push([n.id,n.treballador,n.periode,n.import_brut,n.import_net,n.estat,n.data_pagament,n.ref_banc,n.notes]));
+    downloadCsv('papertrail_payroll.csv', rows);
+  } else if(which==='tributs'){
+    const rows=[['ID','Concept','Period','Amount','Status','Payment date','Bank ref','Notes']];
+    allTributs.forEach(t=>rows.push([t.id,t.concepte,t.periode,t.import,t.estat,t.data_pagament,t.ref_banc,t.notes]));
+    downloadCsv('papertrail_taxes.csv', rows);
+  }
+}
+
+/* ───────── INIT ───────── */
+loadEmeses();
+loadRebudes();
+loadNomines();
+loadTributs();
+</script>
 </body>
 </html>
