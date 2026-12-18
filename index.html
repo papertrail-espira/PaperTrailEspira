@@ -87,6 +87,8 @@ th.amt{text-align:right}
 .bg{background:var(--green-bg);color:var(--green-txt)}
 .br{background:var(--red-bg);color:var(--red-txt)}
 .badge-notes{background:var(--accent);color:#fff}
+.badge-org-hisenda{background:var(--blue);color:#fff}
+.badge-org-tgss{background:#7C3AED;color:#fff}
 .main-tbl tbody tr.has-notes td{background:var(--accent-soft)}
 .main-tbl tbody tr.has-notes:hover td{background:#DCE9FF}
 .swim-card-notes{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 7px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -190,7 +192,7 @@ th.amt{text-align:right}
 
   <div class="view" id="view-tributs">
     <div class="view-hdr">
-      <h2>Taxes (Tributs)</h2>
+      <h2>Taxes &amp; Social Security (Tributs)</h2>
       <button class="btn btn-secondary btn-sm" onclick="exportCsv('tributs')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openTributModal(null)">+ New</button>
     </div>
@@ -201,7 +203,7 @@ th.amt{text-align:right}
     </div>
     <div class="stats-row" id="stats-tributs"></div>
     <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-tributs">
-      <thead><tr><th>Concept</th><th>Period</th><th class="amt">Amount</th><th>Status</th><th>Payment date</th><th>Bank ref</th></tr></thead>
+      <thead><tr><th>Organisme</th><th>Concept</th><th>Period</th><th class="amt">Amount</th><th>Status</th><th>Payment date</th><th>Bank ref</th></tr></thead>
       <tbody></tbody>
     </table></div></div>
   </div>
@@ -331,17 +333,18 @@ th.amt{text-align:right}
     <div class="modal-hdr"><h3 id="tr-title">Tax entry</h3><button class="modal-close" onclick="closeModal('modal-tribut')">&times;</button></div>
     <div class="modal-body">
       <div class="row2">
+        <div class="fg"><label>Organisme</label><select id="tr-organisme"><option value="Hisenda">Hisenda (AEAT)</option><option value="TGSS">TGSS (Seguretat Social)</option></select></div>
         <div class="fg"><label>Concept</label><input id="tr-concepte"></div>
+      </div>
+      <div class="row2">
         <div class="fg"><label>Period</label><input id="tr-periode" placeholder="e.g. Q4 2026"></div>
-      </div>
-      <div class="row2">
         <div class="fg"><label>Amount</label><input type="number" step="0.01" id="tr-import"></div>
-        <div class="fg"><label>Status</label><select id="tr-estat"><option value="pendent">Pending</option><option value="pagat">Paid</option></select></div>
       </div>
       <div class="row2">
+        <div class="fg"><label>Status</label><select id="tr-estat"><option value="pendent">Pending</option><option value="pagat">Paid</option></select></div>
         <div class="fg"><label>Payment date</label><input type="date" id="tr-data-pagament"></div>
-        <div class="fg"><label>Bank reference</label><input id="tr-ref-banc"></div>
       </div>
+      <div class="fg"><label>Bank reference</label><input id="tr-ref-banc"></div>
       <div class="fg"><label>Notes</label><textarea id="tr-notes"></textarea></div>
     </div>
     <div class="modal-ftr">
@@ -783,8 +786,9 @@ function renderTributs(){
   const rows=getFilteredTributs();
   renderStatsTributs(rows);
   const tb=document.querySelector('#tbl-tributs tbody');
-  if(!rows.length){ tb.innerHTML=`<tr><td colspan="6" class="empty">No tax entries yet.</td></tr>`; return; }
+  if(!rows.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No tax entries yet.</td></tr>`; return; }
   tb.innerHTML=rows.map(t=>`<tr class="${t.notes?'has-notes':''}" onclick="openTributModal(${t.id})">
+    <td><span class="badge ${t.organisme==='TGSS'?'badge-org-tgss':'badge-org-hisenda'}">${t.organisme||'Hisenda'}</span></td>
     <td>${t.concepte||'—'}${t.notes?` <span class="badge badge-notes" title="${t.notes.replace(/"/g,'&quot;')}">Notes</span>`:''}</td>
     <td>${t.periode||'—'}</td>
     <td class="amt">${fmtMoney(t.import)}</td>
@@ -797,6 +801,7 @@ function openTributModal(id){
   curTributId=id?Number(id):null;
   const t=curTributId?allTributs.find(x=>x.id===curTributId):null;
   document.getElementById('tr-title').textContent=t?('Tax entry #'+t.id):'New tax entry';
+  document.getElementById('tr-organisme').value=t?.organisme||'Hisenda';
   document.getElementById('tr-concepte').value=t?.concepte||'';
   document.getElementById('tr-periode').value=t?.periode||'';
   document.getElementById('tr-import').value=t?.import??'';
@@ -809,6 +814,7 @@ function openTributModal(id){
 }
 async function saveTribut(){
   const data={
+    organisme:document.getElementById('tr-organisme').value,
     concepte:document.getElementById('tr-concepte').value.trim(),
     periode:document.getElementById('tr-periode').value.trim()||null,
     import:document.getElementById('tr-import').value||null,
@@ -852,8 +858,8 @@ function exportCsv(which){
     getFilteredNomines().forEach(n=>rows.push([n.id,n.treballador,n.periode,n.import_brut,n.import_net,n.estat,n.data_pagament,n.ref_banc,n.notes]));
     downloadXlsx('papertrail_payroll.xlsx', 'Payroll', rows);
   } else if(which==='tributs'){
-    const rows=[['ID','Concept','Period','Amount','Status','Payment date','Bank ref','Notes']];
-    getFilteredTributs().forEach(t=>rows.push([t.id,t.concepte,t.periode,t.import,t.estat,t.data_pagament,t.ref_banc,t.notes]));
+    const rows=[['ID','Organisme','Concept','Period','Amount','Status','Payment date','Bank ref','Notes']];
+    getFilteredTributs().forEach(t=>rows.push([t.id,t.organisme,t.concepte,t.periode,t.import,t.estat,t.data_pagament,t.ref_banc,t.notes]));
     downloadXlsx('papertrail_taxes.xlsx', 'Taxes', rows);
   }
 }

@@ -68,7 +68,8 @@ CREATE TABLE IF NOT EXISTS nomines (
 
 CREATE TABLE IF NOT EXISTS tributs (
   id            INTEGER PRIMARY KEY DEFAULT nextval('registre_id_seq'),
-  concepte      TEXT NOT NULL,     -- e.g. 'Model 111', 'IVA Q4'
+  organisme     TEXT NOT NULL DEFAULT 'Hisenda', -- Hisenda (AEAT) | TGSS
+  concepte      TEXT NOT NULL,     -- e.g. 'Model 111', 'IVA Q4', 'Cotitzacions'
   periode       TEXT,
   import        NUMERIC,
   estat         TEXT NOT NULL DEFAULT 'pendent', -- pendent | pagat
