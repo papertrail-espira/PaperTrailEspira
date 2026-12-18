@@ -368,7 +368,7 @@ function toast(msg,type='inf'){
   setTimeout(()=>el.remove(),3500);
 }
 function fmtMoney(n){ return n==null||n===''?'—':Number(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function fmtDate(d){ if(!d) return '—'; const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtDate(d){ if(!d) return '—'; const dt=new Date(d+'T00:00:00'); const p=n=>String(n).padStart(2,'0'); return `${p(dt.getDate())}.${p(dt.getMonth()+1)}.${dt.getFullYear()}`; }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 
 function switchTab(view){
