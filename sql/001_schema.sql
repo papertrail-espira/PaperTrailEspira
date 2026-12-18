@@ -5,9 +5,18 @@
 -- "ref_banc" is a free-text bank movement reference, filled in by hand; the
 -- same value can be repeated across several rows if one movement pays/settles
 -- several of them. No separate bank-reconciliation tables by design.
+--
+-- All four tables share a single "registre" id sequence: the id is not
+-- per-table but one continuous counter across every movement (Emeses,
+-- Rebudes, Nòmines, Tributs), so a given id found on a bank statement maps
+-- unambiguously to exactly one document trail regardless of which table it
+-- lives in. Periodically all rows get renumbered chronologically (oldest
+-- available date = lowest id) once new documents have been entered.
+
+CREATE SEQUENCE IF NOT EXISTS registre_id_seq;
 
 CREATE TABLE IF NOT EXISTS factures_emeses (
-  id              SERIAL PRIMARY KEY,
+  id              INTEGER PRIMARY KEY DEFAULT nextval('registre_id_seq'),
   client          TEXT NOT NULL,
   descripcio      TEXT,
   fase            TEXT NOT NULL DEFAULT 'proforma', -- proforma | factura | cobrament
@@ -26,7 +35,7 @@ CREATE TABLE IF NOT EXISTS factures_emeses (
 );
 
 CREATE TABLE IF NOT EXISTS factures_rebudes (
-  id              SERIAL PRIMARY KEY,
+  id              INTEGER PRIMARY KEY DEFAULT nextval('registre_id_seq'),
   proveidor       TEXT NOT NULL,
   descripcio      TEXT,
   fase            TEXT NOT NULL DEFAULT 'proforma', -- proforma | factura | payment
@@ -45,7 +54,7 @@ CREATE TABLE IF NOT EXISTS factures_rebudes (
 );
 
 CREATE TABLE IF NOT EXISTS nomines (
-  id            SERIAL PRIMARY KEY,
+  id            INTEGER PRIMARY KEY DEFAULT nextval('registre_id_seq'),
   treballador   TEXT NOT NULL,
   periode       TEXT,              -- e.g. '2026-12'
   import_brut   NUMERIC,
@@ -58,7 +67,7 @@ CREATE TABLE IF NOT EXISTS nomines (
 );
 
 CREATE TABLE IF NOT EXISTS tributs (
-  id            SERIAL PRIMARY KEY,
+  id            INTEGER PRIMARY KEY DEFAULT nextval('registre_id_seq'),
   concepte      TEXT NOT NULL,     -- e.g. 'Model 111', 'IVA Q4'
   periode       TEXT,
   import        NUMERIC,
