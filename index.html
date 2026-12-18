@@ -43,11 +43,13 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 .filter-bar label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .filter-bar input[type=date]{padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;background:#fff;color:var(--text)}
 .filter-bar input[type=date]:focus{outline:none;border-color:var(--blue)}
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
 .stat{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:13px 16px}
 .stat-label{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:6px}
 .stat-value{font-size:19px;font-weight:600;color:var(--text);line-height:1}
 .stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.stat.warn{border-top:3px solid #F59E0B}
+.stat.warn .stat-value{color:#B45309}
 /* swimlane */
 .swim-board{display:flex;gap:14px;align-items:flex-start;height:calc(100vh - 272px)}
 .swim-lane{flex:1 1 0;min-width:0;border-radius:var(--r);border:1px solid var(--border);display:flex;flex-direction:column;height:100%;background:var(--white);box-shadow:var(--shadow)}
@@ -61,6 +63,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 .swim-card:active{cursor:grabbing}
 .swim-card.dragging{opacity:.4}
 .swim-card:hover{border-color:var(--accent);box-shadow:0 3px 10px rgba(35,110,250,.12);transform:translateY(-1px)}
+.swim-card.has-gap{border-color:#F59E0B;background:#FFFBEB}
 .swim-card-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
 .swim-card-id{font-size:11px;font-weight:600;color:var(--muted)}
 .swim-card-top .icon-btn{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--muted);font-size:12px;padding:2px 5px;border-radius:4px}
@@ -70,6 +73,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 .swim-card-bottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
 .swim-card-amt{font-weight:600;color:var(--text)}
 .swim-card-ref{display:inline-flex;align-items:center;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.swim-card-gap{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:3px 7px;margin-top:6px}
 /* table/list */
 .card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow)}
 table.main-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -380,8 +384,8 @@ function clearFilter(prefix){
   document.getElementById(prefix+'-f-to').value='';
   ({em:renderSwimEmeses, rb:renderSwimRebudes, nm:renderNomines, tr:renderTributs})[prefix]();
 }
-function statTile(label, value, sub){
-  return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div>`;
+function statTile(label, value, sub, warn){
+  return `<div class="stat${warn?' warn':''}"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div>`;
 }
 
 /* ───────── EMESES ───────── */
@@ -401,8 +405,15 @@ function emesaAmount(p){
   if(p.fase==='factura') return p.import_factura;
   return p.import_proforma;
 }
+function emesaGaps(p){
+  const gaps=[];
+  if((p.fase==='factura'||p.fase==='cobrament') && !p.num_proforma) gaps.push('Proforma Invoice');
+  if(p.fase==='cobrament' && !p.num_factura) gaps.push('Commercial Invoice');
+  return gaps;
+}
 function cardHtmlEmesa(p){
-  return `<div class="swim-card" draggable="true" data-id="${p.id}">
+  const gaps=emesaGaps(p);
+  return `<div class="swim-card${gaps.length?' has-gap':''}" draggable="true" data-id="${p.id}">
     <div class="swim-card-top">
       <span class="swim-card-id">#${p.id}</span>
       ${p.ref_banc?`<span class="swim-card-ref">${p.ref_banc}</span>`:''}
@@ -413,6 +424,7 @@ function cardHtmlEmesa(p){
     <div class="swim-card-bottom">
       <span class="swim-card-amt">${fmtMoney(emesaAmount(p))} ${p.divisa||'EUR'}</span>
     </div>
+    ${gaps.length?`<div class="swim-card-gap" title="Missing: ${gaps.join(', ')}">⚠️ Missing ${gaps.join(', ')}</div>`:''}
   </div>`;
 }
 async function dropOnLaneEmesa(laneKey){
@@ -433,11 +445,13 @@ function getFilteredEmeses(){
 function renderStatsEmeses(rows){
   const invoiced=rows.filter(p=>p.fase==='factura'||p.fase==='cobrament').reduce((s,p)=>s+Number(p.import_factura||0),0);
   const collected=rows.filter(p=>p.fase==='cobrament').reduce((s,p)=>s+Number(p.import_cobrat||0),0);
+  const gaps=rows.filter(p=>emesaGaps(p).length).length;
   document.getElementById('stats-emeses').innerHTML=
     statTile('Records', rows.length) +
     statTile('Invoiced', fmtMoney(invoiced)+' €') +
     statTile('Collected', fmtMoney(collected)+' €') +
-    statTile('Pending collection', fmtMoney(invoiced-collected)+' €');
+    statTile('Pending collection', fmtMoney(invoiced-collected)+' €') +
+    statTile('Documentation gaps', gaps, gaps?'missing docs':'', gaps>0);
 }
 function renderSwimEmeses(){
   const rows=getFilteredEmeses();
@@ -535,8 +549,15 @@ function rebudaAmount(p){
   if(p.fase==='factura') return p.import_factura;
   return p.import_proforma;
 }
+function rebudaGaps(p){
+  const gaps=[];
+  if((p.fase==='factura'||p.fase==='payment') && !p.num_proforma) gaps.push('Proforma Invoice');
+  if(p.fase==='payment' && !p.num_factura) gaps.push('Commercial Invoice');
+  return gaps;
+}
 function cardHtmlRebuda(p){
-  return `<div class="swim-card" draggable="true" data-id="${p.id}">
+  const gaps=rebudaGaps(p);
+  return `<div class="swim-card${gaps.length?' has-gap':''}" draggable="true" data-id="${p.id}">
     <div class="swim-card-top">
       <span class="swim-card-id">#${p.id}</span>
       ${p.ref_banc?`<span class="swim-card-ref">${p.ref_banc}</span>`:''}
@@ -547,6 +568,7 @@ function cardHtmlRebuda(p){
     <div class="swim-card-bottom">
       <span class="swim-card-amt">${fmtMoney(rebudaAmount(p))} ${p.divisa||'EUR'}</span>
     </div>
+    ${gaps.length?`<div class="swim-card-gap" title="Missing: ${gaps.join(', ')}">⚠️ Missing ${gaps.join(', ')}</div>`:''}
   </div>`;
 }
 async function dropOnLaneRebuda(laneKey){
@@ -567,11 +589,13 @@ function getFilteredRebudes(){
 function renderStatsRebudes(rows){
   const invoiced=rows.filter(p=>p.fase==='factura'||p.fase==='payment').reduce((s,p)=>s+Number(p.import_factura||0),0);
   const paid=rows.filter(p=>p.fase==='payment').reduce((s,p)=>s+Number(p.import_pagat||0),0);
+  const gaps=rows.filter(p=>rebudaGaps(p).length).length;
   document.getElementById('stats-rebudes').innerHTML=
     statTile('Records', rows.length) +
     statTile('Invoiced', fmtMoney(invoiced)+' €') +
     statTile('Paid', fmtMoney(paid)+' €') +
-    statTile('Pending payment', fmtMoney(invoiced-paid)+' €');
+    statTile('Pending payment', fmtMoney(invoiced-paid)+' €') +
+    statTile('Documentation gaps', gaps, gaps?'missing docs':'', gaps>0);
 }
 function renderSwimRebudes(){
   const rows=getFilteredRebudes();
