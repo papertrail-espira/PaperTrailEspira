@@ -39,8 +39,17 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 .view{display:none}.view.on{display:block}
 .view-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .view-hdr h2{font-size:15px;font-weight:600;color:var(--blue);flex:1}
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.filter-bar label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.filter-bar input[type=date]{padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;background:#fff;color:var(--text)}
+.filter-bar input[type=date]:focus{outline:none;border-color:var(--blue)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:13px 16px}
+.stat-label{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:6px}
+.stat-value{font-size:19px;font-weight:600;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
 /* swimlane */
-.swim-board{display:flex;gap:14px;align-items:flex-start;height:calc(100vh - 176px)}
+.swim-board{display:flex;gap:14px;align-items:flex-start;height:calc(100vh - 272px)}
 .swim-lane{flex:1 1 0;min-width:0;border-radius:var(--r);border:1px solid var(--border);display:flex;flex-direction:column;height:100%;background:var(--white);box-shadow:var(--shadow)}
 .swim-lane-header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);flex-shrink:0;border-radius:var(--r) var(--r) 0 0}
 .swim-lane-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
@@ -128,6 +137,12 @@ th.amt{text-align:right}
       <button class="btn btn-secondary btn-sm" onclick="exportCsv('emeses')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openEmesaModal(null)">+ New</button>
     </div>
+    <div class="filter-bar">
+      <label>From</label><input type="date" id="em-f-from" onchange="renderSwimEmeses()">
+      <label>To</label><input type="date" id="em-f-to" onchange="renderSwimEmeses()">
+      <button class="btn btn-secondary btn-sm" onclick="clearFilter('em')">Clear</button>
+    </div>
+    <div class="stats-row" id="stats-emeses"></div>
     <div id="swim-emeses"></div>
   </div>
 
@@ -137,6 +152,12 @@ th.amt{text-align:right}
       <button class="btn btn-secondary btn-sm" onclick="exportCsv('rebudes')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openRebudaModal(null)">+ New</button>
     </div>
+    <div class="filter-bar">
+      <label>From</label><input type="date" id="rb-f-from" onchange="renderSwimRebudes()">
+      <label>To</label><input type="date" id="rb-f-to" onchange="renderSwimRebudes()">
+      <button class="btn btn-secondary btn-sm" onclick="clearFilter('rb')">Clear</button>
+    </div>
+    <div class="stats-row" id="stats-rebudes"></div>
     <div id="swim-rebudes"></div>
   </div>
 
@@ -146,6 +167,12 @@ th.amt{text-align:right}
       <button class="btn btn-secondary btn-sm" onclick="exportCsv('nomines')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openNominaModal(null)">+ New</button>
     </div>
+    <div class="filter-bar">
+      <label>From</label><input type="date" id="nm-f-from" onchange="renderNomines()">
+      <label>To</label><input type="date" id="nm-f-to" onchange="renderNomines()">
+      <button class="btn btn-secondary btn-sm" onclick="clearFilter('nm')">Clear</button>
+    </div>
+    <div class="stats-row" id="stats-nomines"></div>
     <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-nomines">
       <thead><tr><th>Worker</th><th>Period</th><th class="amt">Gross</th><th class="amt">Net</th><th>Status</th><th>Payment date</th><th>Bank ref</th></tr></thead>
       <tbody></tbody>
@@ -158,6 +185,12 @@ th.amt{text-align:right}
       <button class="btn btn-secondary btn-sm" onclick="exportCsv('tributs')">⬇ Export Excel</button>
       <button class="btn btn-primary btn-sm" onclick="openTributModal(null)">+ New</button>
     </div>
+    <div class="filter-bar">
+      <label>From</label><input type="date" id="tr-f-from" onchange="renderTributs()">
+      <label>To</label><input type="date" id="tr-f-to" onchange="renderTributs()">
+      <button class="btn btn-secondary btn-sm" onclick="clearFilter('tr')">Clear</button>
+    </div>
+    <div class="stats-row" id="stats-tributs"></div>
     <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-tributs">
       <thead><tr><th>Concept</th><th>Period</th><th class="amt">Amount</th><th>Status</th><th>Payment date</th><th>Bank ref</th></tr></thead>
       <tbody></tbody>
@@ -334,6 +367,22 @@ function switchTab(view){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+view));
 }
 
+/* ───────── DATE FILTER (shared) ───────── */
+function inRange(dateStr, from, to){
+  if(!dateStr) return true; // undated records are never filtered out
+  if(from && dateStr < from) return false;
+  if(to && dateStr > to) return false;
+  return true;
+}
+function clearFilter(prefix){
+  document.getElementById(prefix+'-f-from').value='';
+  document.getElementById(prefix+'-f-to').value='';
+  ({em:renderSwimEmeses, rb:renderSwimRebudes, nm:renderNomines, tr:renderTributs})[prefix]();
+}
+function statTile(label, value, sub){
+  return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div>`;
+}
+
 /* ───────── EMESES ───────── */
 const LANES_EMESES=[
   {key:'proforma',   label:'Proforma Invoice',    color:'#F59E0B'},
@@ -375,9 +424,25 @@ async function dropOnLaneEmesa(laneKey){
   try{ await sbPatch('factures_emeses',id,data); toast('Moved to '+laneKey,'ok'); await loadEmeses(); }
   catch(e){ toast('Error: '+e.message,'err'); }
 }
+function emesaDate(p){ return p.fase==='cobrament' ? p.data_cobrament : (p.fase==='factura' ? p.data_factura : p.data_proforma); }
+function getFilteredEmeses(){
+  const from=document.getElementById('em-f-from').value, to=document.getElementById('em-f-to').value;
+  return allEmeses.filter(p=>inRange(emesaDate(p), from, to));
+}
+function renderStatsEmeses(rows){
+  const invoiced=rows.filter(p=>p.fase==='factura'||p.fase==='cobrament').reduce((s,p)=>s+Number(p.import_factura||0),0);
+  const collected=rows.filter(p=>p.fase==='cobrament').reduce((s,p)=>s+Number(p.import_cobrat||0),0);
+  document.getElementById('stats-emeses').innerHTML=
+    statTile('Records', rows.length) +
+    statTile('Invoiced', fmtMoney(invoiced)+' €') +
+    statTile('Collected', fmtMoney(collected)+' €') +
+    statTile('Pending collection', fmtMoney(invoiced-collected)+' €');
+}
 function renderSwimEmeses(){
+  const rows=getFilteredEmeses();
+  renderStatsEmeses(rows);
   const byLane={}; LANES_EMESES.forEach(l=>byLane[l.key]=[]);
-  allEmeses.forEach(p=>{ const k=p.fase||'proforma'; (byLane[k]=byLane[k]||[]).push(p); });
+  rows.forEach(p=>{ const k=p.fase||'proforma'; (byLane[k]=byLane[k]||[]).push(p); });
   const wrap=document.getElementById('swim-emeses');
   wrap.innerHTML=`<div class="swim-board">${LANES_EMESES.map(lane=>{
     const items=byLane[lane.key]||[];
@@ -493,9 +558,25 @@ async function dropOnLaneRebuda(laneKey){
   try{ await sbPatch('factures_rebudes',id,data); toast('Moved to '+laneKey,'ok'); await loadRebudes(); }
   catch(e){ toast('Error: '+e.message,'err'); }
 }
+function rebudaDate(p){ return p.fase==='payment' ? p.data_payment : (p.fase==='factura' ? p.data_factura : p.data_proforma); }
+function getFilteredRebudes(){
+  const from=document.getElementById('rb-f-from').value, to=document.getElementById('rb-f-to').value;
+  return allRebudes.filter(p=>inRange(rebudaDate(p), from, to));
+}
+function renderStatsRebudes(rows){
+  const invoiced=rows.filter(p=>p.fase==='factura'||p.fase==='payment').reduce((s,p)=>s+Number(p.import_factura||0),0);
+  const paid=rows.filter(p=>p.fase==='payment').reduce((s,p)=>s+Number(p.import_pagat||0),0);
+  document.getElementById('stats-rebudes').innerHTML=
+    statTile('Records', rows.length) +
+    statTile('Invoiced', fmtMoney(invoiced)+' €') +
+    statTile('Paid', fmtMoney(paid)+' €') +
+    statTile('Pending payment', fmtMoney(invoiced-paid)+' €');
+}
 function renderSwimRebudes(){
+  const rows=getFilteredRebudes();
+  renderStatsRebudes(rows);
   const byLane={}; LANES_REBUDES.forEach(l=>byLane[l.key]=[]);
-  allRebudes.forEach(p=>{ const k=p.fase||'proforma'; (byLane[k]=byLane[k]||[]).push(p); });
+  rows.forEach(p=>{ const k=p.fase||'proforma'; (byLane[k]=byLane[k]||[]).push(p); });
   const wrap=document.getElementById('swim-rebudes');
   wrap.innerHTML=`<div class="swim-board">${LANES_REBUDES.map(lane=>{
     const items=byLane[lane.key]||[];
@@ -576,10 +657,26 @@ async function loadNomines(){
   try{ allNomines=await sbGet('nomines','select=*&order=id.desc'); renderNomines(); }
   catch(e){ toast('Error: '+e.message,'err'); allNomines=[]; renderNomines(); }
 }
+function getFilteredNomines(){
+  const from=document.getElementById('nm-f-from').value, to=document.getElementById('nm-f-to').value;
+  return allNomines.filter(n=>inRange(n.data_pagament, from, to));
+}
+function renderStatsNomines(rows){
+  const gross=rows.reduce((s,n)=>s+Number(n.import_brut||0),0);
+  const net=rows.reduce((s,n)=>s+Number(n.import_net||0),0);
+  const pending=rows.filter(n=>n.estat!=='pagat').reduce((s,n)=>s+Number(n.import_net||0),0);
+  document.getElementById('stats-nomines').innerHTML=
+    statTile('Records', rows.length) +
+    statTile('Total gross', fmtMoney(gross)+' €') +
+    statTile('Total net', fmtMoney(net)+' €') +
+    statTile('Pending', fmtMoney(pending)+' €');
+}
 function renderNomines(){
+  const rows=getFilteredNomines();
+  renderStatsNomines(rows);
   const tb=document.querySelector('#tbl-nomines tbody');
-  if(!allNomines.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No payroll entries yet.</td></tr>`; return; }
-  tb.innerHTML=allNomines.map(n=>`<tr onclick="openNominaModal(${n.id})">
+  if(!rows.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No payroll entries yet.</td></tr>`; return; }
+  tb.innerHTML=rows.map(n=>`<tr onclick="openNominaModal(${n.id})">
     <td>${n.treballador||'—'}</td>
     <td>${n.periode||'—'}</td>
     <td class="amt">${fmtMoney(n.import_brut)}</td>
@@ -635,10 +732,26 @@ async function loadTributs(){
   try{ allTributs=await sbGet('tributs','select=*&order=id.desc'); renderTributs(); }
   catch(e){ toast('Error: '+e.message,'err'); allTributs=[]; renderTributs(); }
 }
+function getFilteredTributs(){
+  const from=document.getElementById('tr-f-from').value, to=document.getElementById('tr-f-to').value;
+  return allTributs.filter(t=>inRange(t.data_pagament, from, to));
+}
+function renderStatsTributs(rows){
+  const total=rows.reduce((s,t)=>s+Number(t.import||0),0);
+  const paid=rows.filter(t=>t.estat==='pagat').reduce((s,t)=>s+Number(t.import||0),0);
+  const pending=total-paid;
+  document.getElementById('stats-tributs').innerHTML=
+    statTile('Records', rows.length) +
+    statTile('Total', fmtMoney(total)+' €') +
+    statTile('Paid', fmtMoney(paid)+' €') +
+    statTile('Pending', fmtMoney(pending)+' €');
+}
 function renderTributs(){
+  const rows=getFilteredTributs();
+  renderStatsTributs(rows);
   const tb=document.querySelector('#tbl-tributs tbody');
-  if(!allTributs.length){ tb.innerHTML=`<tr><td colspan="6" class="empty">No tax entries yet.</td></tr>`; return; }
-  tb.innerHTML=allTributs.map(t=>`<tr onclick="openTributModal(${t.id})">
+  if(!rows.length){ tb.innerHTML=`<tr><td colspan="6" class="empty">No tax entries yet.</td></tr>`; return; }
+  tb.innerHTML=rows.map(t=>`<tr onclick="openTributModal(${t.id})">
     <td>${t.concepte||'—'}</td>
     <td>${t.periode||'—'}</td>
     <td class="amt">${fmtMoney(t.import)}</td>
@@ -695,19 +808,19 @@ function downloadXlsx(filename, sheetName, rows){
 function exportCsv(which){
   if(which==='emeses'){
     const rows=[['ID','Client','Description','Phase','Proforma date','Proforma number','Proforma amount','Invoice date','Invoice number','Invoice amount','Currency','Collection date','Collected amount','Bank ref','Notes']];
-    allEmeses.forEach(p=>rows.push([p.id,p.client,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_cobrament,p.import_cobrat,p.ref_banc,p.notes]));
+    getFilteredEmeses().forEach(p=>rows.push([p.id,p.client,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_cobrament,p.import_cobrat,p.ref_banc,p.notes]));
     downloadXlsx('papertrail_issued_invoices.xlsx', 'Issued invoices', rows);
   } else if(which==='rebudes'){
     const rows=[['ID','Supplier','Description','Phase','Proforma date','Proforma number','Proforma amount','Invoice date','Invoice number','Invoice amount','Currency','Payment date','Paid amount','Bank ref','Notes']];
-    allRebudes.forEach(p=>rows.push([p.id,p.proveidor,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_payment,p.import_pagat,p.ref_banc,p.notes]));
+    getFilteredRebudes().forEach(p=>rows.push([p.id,p.proveidor,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_payment,p.import_pagat,p.ref_banc,p.notes]));
     downloadXlsx('papertrail_received_invoices.xlsx', 'Received invoices', rows);
   } else if(which==='nomines'){
     const rows=[['ID','Worker','Period','Gross','Net','Status','Payment date','Bank ref','Notes']];
-    allNomines.forEach(n=>rows.push([n.id,n.treballador,n.periode,n.import_brut,n.import_net,n.estat,n.data_pagament,n.ref_banc,n.notes]));
+    getFilteredNomines().forEach(n=>rows.push([n.id,n.treballador,n.periode,n.import_brut,n.import_net,n.estat,n.data_pagament,n.ref_banc,n.notes]));
     downloadXlsx('papertrail_payroll.xlsx', 'Payroll', rows);
   } else if(which==='tributs'){
     const rows=[['ID','Concept','Period','Amount','Status','Payment date','Bank ref','Notes']];
-    allTributs.forEach(t=>rows.push([t.id,t.concepte,t.periode,t.import,t.estat,t.data_pagament,t.ref_banc,t.notes]));
+    getFilteredTributs().forEach(t=>rows.push([t.id,t.concepte,t.periode,t.import,t.estat,t.data_pagament,t.ref_banc,t.notes]));
     downloadXlsx('papertrail_taxes.xlsx', 'Taxes', rows);
   }
 }
