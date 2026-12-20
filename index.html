@@ -475,19 +475,27 @@ function pendingTable(kind){
     <tbody>${body}</tbody></table></div></div>`;
 }
 function renderDashboard(){
-  const unk=S.M.filter(m=>m.registre_id==null);
+  const unk=S.M.filter(m=>m.registre_id==null), nodoc=noDocRows();
   document.getElementById('dash-stats').innerHTML=
     statTile('Issued — pending',pendingRows('emesa').length)+
     statTile('Received — pending',pendingRows('rebuda').length)+
-    statTile('Bank movements without record',unk.length,unk.length>0);
+    statTile('Bank movements without record',unk.length,unk.length>0)+
+    statTile('Bank movements without document',nodoc.length,nodoc.length>0);
   const unkBody=unk.length?unk.map(m=>`<tr><td>${esc(m.banc||'—')}</td><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}</td>
       <td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td>
       <td style="text-align:right"><button class="btn btn-secondary btn-sm" onclick="openMovement(${m.id},true)">Link to record</button></td>${acts('mov',m.id)}</tr>`).join('')
     :`<tr><td colspan="6" class="empty">Every bank movement has a record.</td></tr>`;
   document.getElementById('dash-body').innerHTML=pendingTable('emesa')+pendingTable('rebuda')+
     `<div class="card"><div class="card-h">Bank movements without a record <span class="n">${unk.length}</span></div><div class="tbl-wrap"><table class="main-tbl">
-     <thead><tr><th>Bank</th><th>Date</th><th>Description</th><th class="amt">Amount</th><th></th><th></th></tr></thead><tbody>${unkBody}</tbody></table></div></div>`;
+     <thead><tr><th>Bank</th><th>Date</th><th>Description</th><th class="amt">Amount</th><th></th><th></th></tr></thead><tbody>${unkBody}</tbody></table></div></div>`+
+    `<div class="card"><div class="card-h">Bank movements without a supporting document <span class="n">${nodoc.length}</span></div><div class="tbl-wrap"><table class="main-tbl">
+     <thead><tr><th>Record</th><th>Bank</th><th>Date</th><th>Description</th><th class="amt">Amount</th><th>What it is</th><th></th></tr></thead><tbody>${
+     nodoc.length?nodoc.map(m=>`<tr class="click" onclick="openMovement(${m.id})"><td>${m.registre_id!=null?chip('rec',m.registre_id):chip('miss','none')}</td><td>${esc(m.banc||'—')}</td><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}</td>
+      <td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td><td>${movWhat(m)}</td>${acts('mov',m.id)}</tr>`).join('')
+     :`<tr><td colspan="7" class="empty">Every bank movement has its document.</td></tr>`}</tbody></table></div></div>`;
 }
+// A bank movement is only proven when its own document (bank extract / transfer proof) is filed.
+function noDocRows(){ return S.M.filter(m=>!(m.document||'').trim()).slice().sort((a,b)=>String(a.data).localeCompare(String(b.data))||a.id-b.id); }
 
 /* ───────── modules ───────── */
 function proformaRows(){
@@ -571,9 +579,9 @@ function renderBank(){
   const rows=bankRows(curBank);
   document.getElementById('bank-bulk').innerHTML=curBank==='__none'&&rows.length?`<div class="card" style="padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Assign a bank to all ${rows.length} movements below</b><select id="bulk-bank" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select><button class="btn btn-primary btn-sm" onclick="bulkAssign()">Assign</button></div>`:'';
   const inn=rows.filter(m=>Number(m.import)>0).reduce((s,m)=>s+Number(m.import),0), out=rows.filter(m=>Number(m.import)<0).reduce((s,m)=>s+Number(m.import),0);
-  document.getElementById('stats-bank').innerHTML=statTile('Movements',rows.length)+statTile('Money in',eur(inn))+statTile('Money out',eur(out))+statTile('Without record',rows.filter(m=>m.registre_id==null).length,rows.some(m=>m.registre_id==null));
+  document.getElementById('stats-bank').innerHTML=statTile('Movements',rows.length)+statTile('Money in',eur(inn))+statTile('Money out',eur(out))+statTile('Without record',rows.filter(m=>m.registre_id==null).length,rows.some(m=>m.registre_id==null))+statTile('Without document',rows.filter(m=>!(m.document||'').trim()).length,rows.some(m=>!(m.document||'').trim()));
   document.getElementById('tbl-bank').innerHTML=`<table class="main-tbl"><thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Record</th><th>What it is</th><th>Document</th><th></th></tr></thead><tbody>${
-    rows.length?rows.map(m=>`<tr class="click${m.notes?' has-notes':''}" onclick="openMovement(${m.id})"><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}${notesBadge(m.notes)}</td><td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td><td>${m.registre_id!=null?chip('rec',m.registre_id):chip('miss','none')}</td><td>${movWhat(m)}</td><td class="na">${esc(m.document||'')}</td>${acts('mov',m.id)}</tr>`).join('')
+    rows.length?rows.map(m=>`<tr class="click${m.notes?' has-notes':''}" onclick="openMovement(${m.id})"><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}${notesBadge(m.notes)}</td><td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td><td>${m.registre_id!=null?chip('rec',m.registre_id):chip('miss','none')}</td><td>${movWhat(m)}</td><td class="na">${(m.document||'').trim()?esc(m.document):chip('miss','missing')}</td>${acts('mov',m.id)}</tr>`).join('')
     :'<tr><td colspan="7" class="empty">No movements yet.</td></tr>'}</tbody></table>`;
 }
 
@@ -892,6 +900,7 @@ function buildReport(key){
       sec('Issued — missing collection',['No.','Customer','Still to collect'],e.filter(x=>!x.f.fullyPaid).map(x=>[x.r.id,x.r.client,{a:x.f.rest}])),
       sec('Received — missing invoice',['No.','Supplier','Paid'],r.filter(x=>!x.f.hasInv).map(x=>[x.r.id,x.r.proveidor,{a:x.f.paid}])),
       sec('Received — missing payment',['No.','Supplier','Still to pay'],r.filter(x=>!x.f.fullyPaid).map(x=>[x.r.id,x.r.proveidor,{a:x.f.rest}])),
+      sec('Bank movements — missing document',['Record','Bank','Date','Description','Amount'],noDocRows().map(m=>[m.registre_id??'',m.banc||'',fmtDate(m.data),m.descripcio||'',{a:Number(m.import)}])),
     ]};
   }
   if(key==='invoices'){
