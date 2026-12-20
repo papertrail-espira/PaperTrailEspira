@@ -60,7 +60,7 @@ table.main-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .main-tbl td{padding:8px 12px;border-bottom:1px solid #EEF0F3;vertical-align:middle;color:var(--text)}
 .main-tbl tbody tr.click:hover td{background:#F5F8FE;cursor:pointer}
 .main-tbl tbody tr:last-child td{border-bottom:none}
-.main-tbl tbody tr.has-notes td{background:var(--accent-soft)}
+.note-ic{display:inline-flex;vertical-align:-2px;margin-left:5px;color:#8AA4CC;cursor:help}
 .main-tbl td.num{font-weight:700;color:var(--blue);font-size:13.5px}
 td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pos{color:var(--green-txt)}.neg{color:#B42318}
@@ -349,7 +349,8 @@ function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 function inRange(d,from,to){ if(!d) return true; if(from&&d<from) return false; if(to&&d>to) return false; return true; }
 function chip(cls,txt){ return `<span class="chip ${cls}">${txt}</span>`; }
 function statTile(label,value,warn){ return `<div class="stat${warn?' warn':''}"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`; }
-function notesBadge(n){ return n?` <span class="badge badge-notes" title="${esc(n)}">Notes</span>`:''; }
+// Discreet notes mark: a small icon; hover shows the note.
+function notesBadge(n){ return n?`<span class="note-ic" title="${esc(n)}" aria-label="Has notes"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13h8M8 17h5"></path></svg></span>`:''; }
 
 /* ───────── state ───────── */
 const S={E:[],R:[],T:[],M:[],N:null,NIDS:[]};
