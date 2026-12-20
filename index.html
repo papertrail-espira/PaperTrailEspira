@@ -10,358 +10,301 @@
   --blue:#00387C;--blue-mid:#1a54a0;--blue-light:#e8f0fb;--blue-dim:#d0e0f5;
   --green:#1a8c42;--green-bg:#d4edda;--green-txt:#155724;
   --red:#c0392b;--red-bg:#f8d7da;--red-txt:#721c24;
-  --bg:#ffffff;--white:#fff;--border:#E7E9ED;
-  --text:#1D2433;--muted:#6B7280;
+  --amber:#B45309;--amber-bg:#FFF4E0;--amber-txt:#8A4B00;--amber-line:#E08A00;
+  --white:#fff;--border:#E7E9ED;--text:#1D2433;--muted:#6B7280;
   --accent:#236EFA;--accent-soft:#EAF1FF;
   --r:10px;--shadow:0 4px 18px rgba(16,24,40,.07),0 1px 3px rgba(16,24,40,.04);
 }
 body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;background:#F4F6F8;color:var(--text);height:100vh;overflow:hidden}
 #app{display:flex;height:100vh}
-#sidebar{width:210px;background:#F9F9F9;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;padding-top:20px}
-#logo-area{padding:0 20px 22px}
+#sidebar{width:220px;background:#F9F9F9;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;padding-top:20px}
+#logo-area{padding:0 20px 18px}
 .logo-main{font-size:18px;font-weight:600;color:var(--blue);letter-spacing:-.3px;line-height:1.1}
 .logo-sub{font-size:10.5px;color:var(--muted);margin-top:4px}
-#nav{padding:6px 0;flex:1}
-.nav-item{display:flex;align-items:center;padding:9px 20px 9px 17px;border-left:3px solid transparent;color:var(--blue);cursor:pointer;transition:background .15s,border-color .15s;font-size:13px;user-select:none;border-radius:0 8px 8px 0;margin-right:12px}
+#nav{padding:4px 0;flex:1}
+.nav-sec{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.7px;padding:14px 20px 4px}
+.nav-item{display:flex;align-items:center;gap:6px;padding:8px 20px 8px 17px;border-left:3px solid transparent;color:var(--blue);cursor:pointer;font-size:13px;user-select:none;border-radius:0 8px 8px 0;margin-right:12px}
 .nav-item:hover{background:#F3F4F6}
 .nav-item.on{background:var(--accent-soft);color:var(--accent);font-weight:600;border-left-color:var(--accent)}
+.nav-item .lock{margin-left:auto;opacity:.7}
+.nav-item .cnt{margin-left:auto;font-size:11px;font-weight:700;color:var(--amber);background:var(--amber-bg);border-radius:10px;padding:0 7px}
 #sidebar-ftr{padding:14px 20px;border-top:1px solid var(--border)}
 #sidebar-ftr .who{font-size:11px;color:var(--muted);display:block;margin-bottom:8px;word-break:break-all}
 #main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 #topbar{height:56px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0}
 #topbar .ttl{font-size:15px;font-weight:600;color:var(--blue);flex:1}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;font-family:inherit;text-decoration:none}
 .btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-mid)}
 .btn-secondary{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn-secondary:hover{background:var(--blue-light)}
 .btn-danger{background:var(--red-bg);color:var(--red-txt);border:1px solid #f5c6cb}.btn-danger:hover{background:#f5c6cb}
 .btn-sm{padding:5px 10px;font-size:12px}
-#content{flex:1;overflow-y:auto;padding:18px 24px}
+#content{flex:1;overflow-y:auto;padding:18px 24px 40px}
 .view{display:none}.view.on{display:block}
-.view-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.view-hdr h2{font-size:15px;font-weight:600;color:var(--blue);flex:1}
-.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.view-hdr{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.view-hdr h2{font-size:17px;font-weight:600;color:var(--blue);flex:1}
+.view-sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .filter-bar label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .filter-bar input[type=date]{padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;background:#fff;color:var(--text)}
-.filter-bar input[type=date]:focus{outline:none;border-color:var(--blue)}
-.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .stat{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:13px 16px}
-.stat-label{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:6px}
-.stat-value{font-size:19px;font-weight:600;color:var(--text);line-height:1}
-.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
-.stat.warn{border-top:3px solid #F59E0B}
-.stat.warn .stat-value{color:#B45309}
-/* swimlane */
-.swim-board{display:flex;gap:14px;align-items:flex-start;height:calc(100vh - 272px)}
-.swim-lane{flex:1 1 0;min-width:0;border-radius:var(--r);border:1px solid var(--border);display:flex;flex-direction:column;height:100%;background:var(--white);box-shadow:var(--shadow)}
-.swim-lane-header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);flex-shrink:0;border-radius:var(--r) var(--r) 0 0}
-.swim-lane-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
-.swim-lane-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px}
-.swim-lane-count{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600;background:#F4F6F8;border-radius:10px;padding:1px 9px;flex-shrink:0}
-.swim-cards{display:flex;flex-direction:column;gap:9px;padding:10px;overflow-y:auto;flex:1;min-height:80px;transition:background .15s}
-.swim-cards.drag-over{background:var(--accent-soft)}
-.swim-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:grab;transition:border-color .15s,box-shadow .15s,transform .1s}
-.swim-card:active{cursor:grabbing}
-.swim-card.dragging{opacity:.4}
-.swim-card:hover{border-color:var(--accent);box-shadow:0 3px 10px rgba(35,110,250,.12);transform:translateY(-1px)}
-.swim-card.has-gap{border-color:#F59E0B;background:#FFFBEB}
-.swim-card-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
-.swim-card-id{font-size:11px;font-weight:600;color:var(--muted)}
-.swim-card-top .icon-btn{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--muted);font-size:12px;padding:2px 5px;border-radius:4px}
-.swim-card-top .icon-btn:hover{background:var(--accent-soft);color:var(--accent)}
-.swim-card-name{font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.35}
-.swim-card-sub{font-size:11px;color:var(--muted);margin-bottom:6px}
-.swim-card-bottom{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
-.swim-card-amt{font-weight:600;color:var(--text)}
-.swim-card-ref{display:inline-flex;align-items:center;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
-.swim-card-gap{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:#92400E;background:#FEF3C7;border-radius:6px;padding:3px 7px;margin-top:6px}
-/* table/list */
-.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow)}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:700;color:var(--blue);line-height:1}
+.stat.warn .stat-value{color:var(--amber)}
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.card-h .n{font-size:11px;color:var(--muted);background:#F4F6F8;border-radius:10px;padding:1px 9px}
+.tbl-wrap{overflow-x:auto}
 table.main-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-.main-tbl th{padding:10px 14px;text-align:left;font-size:9px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border);white-space:nowrap}
-.main-tbl td{padding:8px 14px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
-.main-tbl tbody tr:hover td{background:#FAFBFC;cursor:pointer}
+.main-tbl th{padding:9px 12px;text-align:left;font-size:9.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);white-space:nowrap;background:#FAFBFC}
+.main-tbl td{padding:8px 12px;border-bottom:1px solid #EEF0F3;vertical-align:middle;color:var(--text)}
+.main-tbl tbody tr.click:hover td{background:#F5F8FE;cursor:pointer}
 .main-tbl tbody tr:last-child td{border-bottom:none}
-td.amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
-th.amt{text-align:right}
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}
+.main-tbl tbody tr.has-notes td{background:var(--accent-soft)}
+.main-tbl td.num{font-weight:700;color:var(--blue);font-size:13.5px}
+td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--green-txt)}.neg{color:#B42318}
+.chip{display:inline-block;border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap}
+.chip.ok{background:var(--green-bg);color:var(--green-txt)}
+.chip.part{background:var(--amber-bg);color:var(--amber-txt)}
+.chip.miss{border:1.5px dashed var(--amber-line);color:var(--amber-txt);padding:2px 8px}
+.chip.rec{background:var(--accent-soft);color:var(--blue);font-weight:700}
+.na{color:#9CA3AF;font-size:12px}
+.miss-txt{color:var(--amber);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
 .bg{background:var(--green-bg);color:var(--green-txt)}
-.br{background:var(--red-bg);color:var(--red-txt)}
+.bw{background:var(--amber-bg);color:var(--amber-txt)}
 .badge-notes{background:var(--accent);color:#fff}
 .badge-org-hisenda{background:var(--blue);color:#fff}
 .badge-org-tgss{background:#7C3AED;color:#fff}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.seg button{border:none;background:#fff;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 14px;cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:none;background:#fff;color:var(--muted);font-size:12.5px;font-weight:600;padding:7px 14px;cursor:pointer;font-family:inherit}
 .seg button+button{border-left:1px solid var(--border)}
 .seg button.on{background:var(--accent);color:#fff}
-.main-tbl tbody tr.has-notes td{background:var(--accent-soft)}
-.main-tbl tbody tr.has-notes:hover td{background:#DCE9FF}
-.swim-card-notes{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 7px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty{text-align:center;padding:28px 20px;color:var(--muted)}
+/* lists */
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.blk{display:flex;flex-direction:column;gap:6px}
+.blk-h{font-size:10.5px;font-weight:700;color:var(--accent);letter-spacing:.6px;border:1px solid var(--border);border-radius:6px;padding:6px 10px;display:flex;align-items:center;gap:6px}
+.blk button{text-align:left;border:1px solid var(--border);border-radius:6px;background:#fff;padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit}
+.blk button:hover,.blk button.on{border-color:var(--accent);color:var(--blue);background:var(--accent-soft)}
+.rep-sec{padding:12px 16px 4px;font-size:13px;font-weight:600;color:var(--blue)}
+/* pin */
+.pin-box{max-width:380px;margin:60px auto;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:30px;text-align:center;display:flex;flex-direction:column;gap:14px}
+.pin-box h3{color:var(--blue);font-size:19px}
+.pin-box p{color:var(--muted);font-size:13px}
+.pin-box input{min-height:46px;border:1.5px solid var(--border);border-radius:8px;font-size:20px;letter-spacing:.3em;text-align:center;font-family:inherit}
 /* modal */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
 .overlay.open{display:flex}
-.modal{background:#fff;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:95vw;max-width:620px;max-height:90vh;display:flex;flex-direction:column;margin:auto}
+.modal{background:#fff;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:95vw;max-width:640px;max-height:92vh;display:flex;flex-direction:column;margin:auto}
 .modal-hdr{padding:14px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
 .modal-hdr h3{font-size:16px;font-weight:600;color:var(--blue);flex:1}
 .modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1;padding:0 4px}
-.modal-close:hover{color:var(--text)}
-.modal-body{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
-.modal-ftr{padding:12px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-shrink:0}
-.sec{font-size:11px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.8px;padding:4px 0 2px;border-bottom:1.5px solid var(--blue-dim);margin-bottom:2px;margin-top:6px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.modal-body{flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.modal-ftr{padding:12px 22px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.sec{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.8px;padding:4px 0 2px;border-bottom:1.5px solid var(--blue-dim);margin-top:4px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
 .fg{display:flex;flex-direction:column;gap:4px}
 .fg label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .fg input,.fg select,.fg textarea{padding:7px 10px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;background:#fff;color:var(--text);font-family:inherit;width:100%}
-.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,56,124,.08)}
-.fg textarea{resize:vertical;min-height:60px}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blue)}
+.fg textarea{resize:vertical;min-height:56px}
+.fg.chk{flex-direction:row;align-items:center;gap:8px}.fg.chk input{width:auto}
+.hint{font-size:12px;color:var(--muted)}
+.sugg{display:flex;flex-direction:column;gap:6px}
+.sugg button{text-align:left;border:1px solid var(--border);border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer;font-family:inherit}
+.sugg button:hover{border-color:var(--accent)}
+.sugg button.on{border:2px solid var(--accent);background:var(--accent-soft)}
+.sugg b{font-size:13px;color:var(--text)}.sugg span{display:block;font-size:12px;color:var(--muted)}
+.drop{border:1.5px dashed #9DB6E0;background:#F5F8FE;border-radius:10px;padding:12px}
+.save-as{background:#F4F6F8;border-radius:8px;padding:12px;font-size:13px;line-height:1.6}
+.save-as code{font-family:inherit;font-weight:700;background:#fff;border:1px solid var(--border);border-radius:6px;padding:2px 6px;user-select:all}
 #toast{position:fixed;bottom:22px;right:22px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{padding:11px 18px;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:tin .3s ease;pointer-events:auto}
+.toast{padding:11px 18px;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:tin .3s ease;pointer-events:auto;max-width:420px}
 .toast.ok{background:var(--green)}.toast.err{background:var(--red)}.toast.inf{background:var(--blue)}
 @keyframes tin{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@media (prefers-reduced-motion: reduce){.toast{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
 
 <nav id="sidebar">
-  <div id="logo-area">
-    <div class="logo-main">PaperTrail</div>
-    <div class="logo-sub">Espira</div>
-  </div>
+  <div id="logo-area"><div class="logo-main">PaperTrail</div><div class="logo-sub">Espira</div></div>
   <div id="nav">
-    <div class="nav-item on" data-view="emeses" onclick="switchTab('emeses')">Issued Invoices</div>
-    <div class="nav-item" data-view="rebudes" onclick="switchTab('rebudes')">Received Invoices</div>
-    <div class="nav-item" data-view="nomines" onclick="switchTab('nomines')">Payroll</div>
+    <div class="nav-item on" data-view="dashboard" onclick="switchTab('dashboard')">Dashboard</div>
+    <div class="nav-sec">MODULES</div>
+    <div class="nav-item" data-view="proformes" onclick="switchTab('proformes')">Proformas</div>
+    <div class="nav-item" data-view="emeses" onclick="switchTab('emeses')">Issued invoices</div>
+    <div class="nav-item" data-view="rebudes" onclick="switchTab('rebudes')">Received invoices</div>
+    <div class="nav-item" data-view="nomines" onclick="switchTab('nomines')">Payroll <svg class="lock" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
     <div class="nav-item" data-view="tributs" onclick="switchTab('tributs')">Taxes</div>
+    <div class="nav-sec">BANKS</div>
+    <div class="nav-item" data-view="bank" data-bank="Bankinter" onclick="switchTab('bank','Bankinter')">Bankinter</div>
+    <div class="nav-item" data-view="bank" data-bank="Santander" onclick="switchTab('bank','Santander')">Santander</div>
+    <div class="nav-item" data-view="bank" data-bank="Wise" onclick="switchTab('bank','Wise')">Wise</div>
+    <div class="nav-item" data-view="bank" data-bank="__none" id="nav-nobank" style="display:none" onclick="switchTab('bank','__none')">Bank not set <span class="cnt" id="nobank-cnt"></span></div>
+    <div class="nav-sec">OTHER</div>
+    <div class="nav-item" data-view="lists" onclick="switchTab('lists')">Lists</div>
   </div>
   <div id="sidebar-ftr">
-    <a class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:10px;justify-content:center" href="https://drive.google.com/drive/folders/1hHQqQeQ0I9aRo5jPgNrRzAw9HXVxyzq8" target="_blank" rel="noopener">📁 Documents folder</a>
+    <a class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:10px;justify-content:center" href="https://drive.google.com/drive/folders/1hHQqQeQ0I9aRo5jPgNrRzAw9HXVxyzq8" target="_blank" rel="noopener">Documents folder</a>
     <span class="who">Signed in as <span id="user-email">—</span></span>
     <button class="btn btn-secondary btn-sm" onclick="doLogout()" style="width:100%">Sign out</button>
   </div>
 </nav>
 
 <div id="main">
-<div id="topbar"><span class="ttl">Document &amp; payment tracking</span></div>
+<div id="topbar"><span class="ttl">What is pending — documents &amp; payments</span></div>
 <div id="content">
 
-  <div class="view on" id="view-emeses">
-    <div class="view-hdr">
-      <h2>Issued Invoices (Emeses)</h2>
-      <button class="btn btn-secondary btn-sm" onclick="exportCsv('emeses')">⬇ Export Excel</button>
-      <button class="btn btn-primary btn-sm" onclick="openEmesaModal(null)">+ New</button>
-    </div>
-    <div class="filter-bar">
-      <label>From</label><input type="date" id="em-f-from" onchange="renderSwimEmeses()">
-      <label>To</label><input type="date" id="em-f-to" onchange="renderSwimEmeses()">
-      <button class="btn btn-secondary btn-sm" onclick="clearFilter('em')">Clear</button>
-    </div>
+  <div class="view on" id="view-dashboard">
+    <div class="view-hdr"><h2>What is pending</h2></div>
+    <div class="view-sub">One row per record number. An empty box is what is missing. When the invoice and the full payment are in, the row leaves this screen.</div>
+    <div class="stats-row" id="dash-stats"></div>
+    <div id="dash-body"></div>
+  </div>
+
+  <div class="view" id="view-proformes">
+    <div class="view-hdr"><h2>Proformas</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportView('proformes')">Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openNew('proforma')">+ New</button></div>
+    <div class="view-sub">Issued and received proformas. A proforma is optional: a record can start directly with the invoice.</div>
+    <div class="filter-bar" data-f="pf"></div>
+    <div class="card"><div class="tbl-wrap" id="tbl-proformes"></div></div>
+  </div>
+
+  <div class="view" id="view-emeses">
+    <div class="view-hdr"><h2>Issued invoices</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportView('emeses')">Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openNew('emesa')">+ New</button></div>
+    <div class="view-sub">Every issued invoice record. What is pending is on the Dashboard.</div>
+    <div class="filter-bar" data-f="em"></div>
     <div class="stats-row" id="stats-emeses"></div>
-    <div id="swim-emeses"></div>
+    <div class="card"><div class="tbl-wrap" id="tbl-emeses"></div></div>
   </div>
 
   <div class="view" id="view-rebudes">
-    <div class="view-hdr">
-      <h2>Received Invoices (Rebudes)</h2>
-      <button class="btn btn-secondary btn-sm" onclick="exportCsv('rebudes')">⬇ Export Excel</button>
-      <button class="btn btn-primary btn-sm" onclick="openRebudaModal(null)">+ New</button>
-    </div>
-    <div class="filter-bar">
-      <label>From</label><input type="date" id="rb-f-from" onchange="renderSwimRebudes()">
-      <label>To</label><input type="date" id="rb-f-to" onchange="renderSwimRebudes()">
-      <button class="btn btn-secondary btn-sm" onclick="clearFilter('rb')">Clear</button>
-    </div>
+    <div class="view-hdr"><h2>Received invoices</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportView('rebudes')">Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openNew('rebuda')">+ New</button></div>
+    <div class="view-sub">Every received invoice record. What is pending is on the Dashboard.</div>
+    <div class="filter-bar" data-f="rb"></div>
     <div class="stats-row" id="stats-rebudes"></div>
-    <div id="swim-rebudes"></div>
+    <div class="card"><div class="tbl-wrap" id="tbl-rebudes"></div></div>
   </div>
 
   <div class="view" id="view-nomines">
-    <div class="view-hdr">
-      <h2>Payroll (Nòmines)</h2>
-      <button class="btn btn-secondary btn-sm" onclick="exportCsv('nomines')">⬇ Export Excel</button>
-      <button class="btn btn-primary btn-sm" onclick="openNominaModal(null)">+ New</button>
-    </div>
-    <div class="filter-bar">
-      <label>From</label><input type="date" id="nm-f-from" onchange="renderNomines()">
-      <label>To</label><input type="date" id="nm-f-to" onchange="renderNomines()">
-      <button class="btn btn-secondary btn-sm" onclick="clearFilter('nm')">Clear</button>
-    </div>
-    <div class="stats-row" id="stats-nomines"></div>
-    <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-nomines">
-      <thead><tr><th>Worker</th><th>Period</th><th class="amt">Gross</th><th class="amt">Net</th><th>Status</th><th>Payment date</th><th>Bank ref</th></tr></thead>
-      <tbody></tbody>
-    </table></div></div>
+    <div class="view-hdr"><h2>Payroll</h2><span id="nm-actions"></span></div>
+    <div id="nm-body"></div>
   </div>
 
   <div class="view" id="view-tributs">
-    <div class="view-hdr">
-      <h2>Taxes &amp; Social Security (Tributs)</h2>
-      <button class="btn btn-secondary btn-sm" onclick="exportCsv('tributs')">⬇ Export Excel</button>
-      <button class="btn btn-primary btn-sm" onclick="openTributModal(null)">+ New</button>
-    </div>
+    <div class="view-hdr"><h2>Taxes &amp; Social Security</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportView('tributs')">Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openNew('tribut')">+ New</button></div>
+    <div class="view-sub">Every tax movement, paid or pending.</div>
     <div class="filter-bar">
       <div class="seg" id="tr-org-filter">
         <button class="on" data-org="" onclick="setTributsOrg('')">All</button>
         <button data-org="Hisenda" onclick="setTributsOrg('Hisenda')">Hisenda</button>
         <button data-org="TGSS" onclick="setTributsOrg('TGSS')">TGSS</button>
       </div>
-      <label>From</label><input type="date" id="tr-f-from" onchange="renderTributs()">
-      <label>To</label><input type="date" id="tr-f-to" onchange="renderTributs()">
-      <button class="btn btn-secondary btn-sm" onclick="clearFilter('tr')">Clear</button>
     </div>
     <div class="stats-row" id="stats-tributs"></div>
-    <div class="card"><div class="tbl-wrap"><table class="main-tbl" id="tbl-tributs">
-      <thead><tr><th>Organisme</th><th>Concept</th><th>Period</th><th class="amt">Amount</th><th>Status</th><th>Payment date</th><th>Bank ref</th></tr></thead>
-      <tbody></tbody>
-    </table></div></div>
+    <div class="card"><div class="tbl-wrap" id="tbl-tributs"></div></div>
+  </div>
+
+  <div class="view" id="view-bank">
+    <div class="view-hdr"><h2 id="bank-title">Bank</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportView('bank')">Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openNew('mov')">+ New</button></div>
+    <div class="view-sub">Each movement shows its record number on the right. That number is the name of the document in the Drive folder.</div>
+    <div class="filter-bar" data-f="bk"></div>
+    <div class="stats-row" id="stats-bank"></div>
+    <div class="card"><div class="tbl-wrap" id="tbl-bank"></div></div>
+  </div>
+
+  <div class="view" id="view-lists">
+    <div class="view-hdr"><h2>Lists</h2>
+      <button class="btn btn-secondary btn-sm" onclick="exportEverything()">Everything in one Excel</button></div>
+    <div class="blocks">
+      <div class="blk"><div class="blk-h">PENDING</div>
+        <button data-rep="pending" onclick="showReport('pending')">Pending documents</button></div>
+      <div class="blk"><div class="blk-h">BANKS</div>
+        <button data-rep="bank:Bankinter" onclick="showReport('bank:Bankinter')">Bankinter movements</button>
+        <button data-rep="bank:Santander" onclick="showReport('bank:Santander')">Santander movements</button>
+        <button data-rep="bank:Wise" onclick="showReport('bank:Wise')">Wise movements</button>
+        <button data-rep="records" onclick="showReport('records')">All records by number</button></div>
+      <div class="blk"><div class="blk-h">PAYROLL <svg aria-hidden="true" style="margin-left:auto" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg> PIN</div>
+        <button data-rep="payroll" onclick="showReport('payroll')">Payroll movements</button>
+        <button data-rep="payroll-emp" onclick="showReport('payroll-emp')">Payroll of one employee</button></div>
+      <div class="blk"><div class="blk-h">TAXES</div>
+        <button data-rep="taxes" onclick="showReport('taxes')">Tax movements</button>
+        <button data-rep="taxes:Hisenda" onclick="showReport('taxes:Hisenda')">Hisenda only</button>
+        <button data-rep="taxes:TGSS" onclick="showReport('taxes:TGSS')">TGSS only</button></div>
+    </div>
+    <div id="rep-out"></div>
   </div>
 
 </div>
 </div>
 </div>
 
-<!-- Emesa modal -->
-<div class="overlay" id="modal-emesa">
+<!-- New document / edit movement -->
+<div class="overlay" id="modal-new">
   <div class="modal">
-    <div class="modal-hdr"><h3 id="em-title">Issued Invoice</h3><button class="modal-close" onclick="closeModal('modal-emesa')">&times;</button></div>
+    <div class="modal-hdr"><h3 id="nw-title">New</h3><button class="modal-close" aria-label="Close" onclick="closeModal('modal-new')">&times;</button></div>
     <div class="modal-body">
-      <div class="fg"><label>Client</label><input id="em-client"></div>
-      <div class="fg"><label>Description</label><input id="em-descripcio"></div>
-
-      <div class="sec">Proforma Invoice</div>
-      <div class="row3">
-        <div class="fg"><label>Date</label><input type="date" id="em-data-proforma"></div>
-        <div class="fg"><label>Number</label><input id="em-num-proforma"></div>
-        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="em-import-proforma"></div>
+      <div class="sec">1 · Document</div>
+      <div class="drop">
+        <input type="file" id="nw-file" onchange="nwFileChanged()" aria-label="Document file">
+        <div class="hint" style="margin-top:6px">Optional. The app only reads the file name, to tell you how to name it in Drive.</div>
       </div>
-
-      <div class="sec">Commercial Invoice</div>
-      <div class="row3">
-        <div class="fg"><label>Date</label><input type="date" id="em-data-factura"></div>
-        <div class="fg"><label>Number</label><input id="em-num-factura"></div>
-        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="em-import-factura"></div>
-      </div>
-
-      <div class="sec">Collection</div>
-      <div class="row2">
-        <div class="fg"><label>Date collected</label><input type="date" id="em-data-cobrament"></div>
-        <div class="fg"><label>Amount collected</label><input type="number" step="0.01" id="em-import-cobrat"></div>
-      </div>
-
-      <div class="row2">
-        <div class="fg"><label>Currency</label><input id="em-divisa" value="EUR"></div>
-        <div class="fg"><label>Bank reference</label><input id="em-ref-banc" placeholder="e.g. movement 80"></div>
-      </div>
-      <div class="fg"><label>Notes</label><textarea id="em-notes"></textarea></div>
+      <div class="sec">2 · Record</div>
+      <div class="seg" id="nw-mode" style="align-self:flex-start"></div>
+      <div id="nw-mode-body" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="sec">3 · Details</div>
+      <div id="nw-fields" class="grid3"></div>
     </div>
     <div class="modal-ftr">
-      <button class="btn btn-danger btn-sm" id="em-del-btn" onclick="deleteEmesa()" style="display:none">Delete</button>
+      <button class="btn btn-danger btn-sm" id="nw-del" style="display:none" onclick="deleteMovement()">Delete</button>
       <div style="flex:1"></div>
-      <button class="btn btn-secondary" onclick="closeModal('modal-emesa')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveEmesa()">Save</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-new')">Cancel</button>
+      <button class="btn btn-primary" id="nw-save" onclick="saveNew()">Save</button>
     </div>
   </div>
 </div>
 
-<!-- Rebuda modal -->
-<div class="overlay" id="modal-rebuda">
+<!-- Edit record -->
+<div class="overlay" id="modal-edit">
   <div class="modal">
-    <div class="modal-hdr"><h3 id="rb-title">Received Invoice</h3><button class="modal-close" onclick="closeModal('modal-rebuda')">&times;</button></div>
+    <div class="modal-hdr"><h3 id="ed-title">Record</h3><button class="modal-close" aria-label="Close" onclick="closeModal('modal-edit')">&times;</button></div>
     <div class="modal-body">
-      <div class="fg"><label>Supplier</label><input id="rb-proveidor"></div>
-      <div class="fg"><label>Description</label><input id="rb-descripcio"></div>
-
-      <div class="sec">Proforma Invoice</div>
-      <div class="row3">
-        <div class="fg"><label>Date</label><input type="date" id="rb-data-proforma"></div>
-        <div class="fg"><label>Number</label><input id="rb-num-proforma"></div>
-        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="rb-import-proforma"></div>
-      </div>
-
-      <div class="sec">Commercial Invoice</div>
-      <div class="row3">
-        <div class="fg"><label>Date</label><input type="date" id="rb-data-factura"></div>
-        <div class="fg"><label>Number</label><input id="rb-num-factura"></div>
-        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="rb-import-factura"></div>
-      </div>
-
-      <div class="sec">Payment</div>
-      <div class="row2">
-        <div class="fg"><label>Date paid</label><input type="date" id="rb-data-payment"></div>
-        <div class="fg"><label>Amount paid</label><input type="number" step="0.01" id="rb-import-pagat"></div>
-      </div>
-
-      <div class="row2">
-        <div class="fg"><label>Currency</label><input id="rb-divisa" value="EUR"></div>
-        <div class="fg"><label>Bank reference</label><input id="rb-ref-banc" placeholder="e.g. movement 80"></div>
-      </div>
-      <div class="fg"><label>Notes</label><textarea id="rb-notes"></textarea></div>
+      <div id="ed-fields" class="grid3"></div>
+      <div class="sec">Bank movements of this record</div>
+      <div id="ed-movs"></div>
+      <div><button class="btn btn-secondary btn-sm" onclick="addPaymentFromEdit()">+ Add bank movement</button></div>
     </div>
     <div class="modal-ftr">
-      <button class="btn btn-danger btn-sm" id="rb-del-btn" onclick="deleteRebuda()" style="display:none">Delete</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteRecord()">Delete</button>
       <div style="flex:1"></div>
-      <button class="btn btn-secondary" onclick="closeModal('modal-rebuda')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveRebuda()">Save</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save</button>
     </div>
   </div>
 </div>
 
-<!-- Nomina modal -->
-<div class="overlay" id="modal-nomina">
-  <div class="modal">
-    <div class="modal-hdr"><h3 id="nm-title">Payroll entry</h3><button class="modal-close" onclick="closeModal('modal-nomina')">&times;</button></div>
-    <div class="modal-body">
-      <div class="row2">
-        <div class="fg"><label>Worker</label><input id="nm-treballador"></div>
-        <div class="fg"><label>Period</label><input id="nm-periode" placeholder="e.g. 2026-12"></div>
-      </div>
-      <div class="row2">
-        <div class="fg"><label>Gross amount</label><input type="number" step="0.01" id="nm-import-brut"></div>
-        <div class="fg"><label>Net amount</label><input type="number" step="0.01" id="nm-import-net"></div>
-      </div>
-      <div class="row2">
-        <div class="fg"><label>Status</label><select id="nm-estat"><option value="pendent">Pending</option><option value="pagat">Paid</option></select></div>
-        <div class="fg"><label>Payment date</label><input type="date" id="nm-data-pagament"></div>
-      </div>
-      <div class="fg"><label>Bank reference</label><input id="nm-ref-banc"></div>
-      <div class="fg"><label>Notes</label><textarea id="nm-notes"></textarea></div>
-    </div>
-    <div class="modal-ftr">
-      <button class="btn btn-danger btn-sm" id="nm-del-btn" onclick="deleteNomina()" style="display:none">Delete</button>
-      <div style="flex:1"></div>
-      <button class="btn btn-secondary" onclick="closeModal('modal-nomina')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveNomina()">Save</button>
-    </div>
-  </div>
-</div>
-
-<!-- Tribut modal -->
-<div class="overlay" id="modal-tribut">
-  <div class="modal">
-    <div class="modal-hdr"><h3 id="tr-title">Tax entry</h3><button class="modal-close" onclick="closeModal('modal-tribut')">&times;</button></div>
-    <div class="modal-body">
-      <div class="row2">
-        <div class="fg"><label>Organisme</label><select id="tr-organisme"><option value="Hisenda">Hisenda (AEAT)</option><option value="TGSS">TGSS (Seguretat Social)</option></select></div>
-        <div class="fg"><label>Concept</label><input id="tr-concepte"></div>
-      </div>
-      <div class="row2">
-        <div class="fg"><label>Period</label><input id="tr-periode" placeholder="e.g. Q4 2026"></div>
-        <div class="fg"><label>Amount</label><input type="number" step="0.01" id="tr-import"></div>
-      </div>
-      <div class="row2">
-        <div class="fg"><label>Status</label><select id="tr-estat"><option value="pendent">Pending</option><option value="pagat">Paid</option></select></div>
-        <div class="fg"><label>Payment date</label><input type="date" id="tr-data-pagament"></div>
-      </div>
-      <div class="fg"><label>Bank reference</label><input id="tr-ref-banc"></div>
-      <div class="fg"><label>Notes</label><textarea id="tr-notes"></textarea></div>
-    </div>
-    <div class="modal-ftr">
-      <button class="btn btn-danger btn-sm" id="tr-del-btn" onclick="deleteTribut()" style="display:none">Delete</button>
-      <div style="flex:1"></div>
-      <button class="btn btn-secondary" onclick="closeModal('modal-tribut')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveTribut()">Save</button>
-    </div>
+<!-- Where to save the file -->
+<div class="overlay" id="modal-file">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-hdr"><h3 id="fl-title">Saved</h3><button class="modal-close" aria-label="Close" onclick="closeModal('modal-file')">&times;</button></div>
+    <div class="modal-body"><div class="save-as" id="fl-body"></div></div>
+    <div class="modal-ftr"><div style="flex:1"></div>
+      <button class="btn btn-secondary" onclick="copyFileName()">Copy file name</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-file')">Done</button></div>
   </div>
 </div>
 
@@ -372,517 +315,547 @@ th.amt{text-align:right}
 <script>
 requireAuth();
 
-function toast(msg,type='inf'){
-  const box=document.getElementById('toast');
-  const el=document.createElement('div');
-  el.className='toast '+type; el.textContent=msg;
-  box.appendChild(el);
-  setTimeout(()=>el.remove(),3500);
-}
-function fmtMoney(n){ return n==null||n===''?'—':Number(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function fmtDate(d){ if(!d) return '—'; const dt=new Date(d+'T00:00:00'); const p=n=>String(n).padStart(2,'0'); return `${p(dt.getDate())}.${p(dt.getMonth()+1)}.${dt.getFullYear()}`; }
+/* ───────── helpers ───────── */
+const BANKS=['Bankinter','Santander','Wise'];
+const FOLDERS={proforma:'1. Proforma Invoices',emesa:'2. Issued Invoices',rebuda:'3. Received Invoices',nomina:'4. Payroll',tribut:'5. Taxes',mov:'6. Bank Statements'};
+const LOCK_SVG='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
+function esc(s){ return s==null?'':String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg,type='inf'){ const box=document.getElementById('toast'); const el=document.createElement('div'); el.className='toast '+type; el.textContent=msg; box.appendChild(el); setTimeout(()=>el.remove(),4000); }
+function num(v){ return v==null||v===''?null:Number(v); }
+function fmtMoney(n){ return n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function eur(n,cur){ return n==null?'—':fmtMoney(n)+' '+(cur&&cur!=='EUR'?cur:'€'); }
+function fmtDate(d){ if(!d) return ''; const [y,m,dd]=String(d).slice(0,10).split('-'); return `${dd}.${m}.${y}`; }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function inRange(d,from,to){ if(!d) return true; if(from&&d<from) return false; if(to&&d>to) return false; return true; }
+function chip(cls,txt){ return `<span class="chip ${cls}">${txt}</span>`; }
+function statTile(label,value,warn){ return `<div class="stat${warn?' warn':''}"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`; }
+function notesBadge(n){ return n?` <span class="badge badge-notes" title="${esc(n)}">Notes</span>`:''; }
 
-function switchTab(view){
-  document.querySelectorAll('.nav-item').forEach(t=>t.classList.toggle('on', t.dataset.view===view));
+/* ───────── state ───────── */
+const S={E:[],R:[],T:[],M:[],N:null,NIDS:[]};
+let curView='dashboard', curBank='Bankinter', trOrg='', curReport=null;
+function getPin(){ return sessionStorage.getItem('pt_pin'); }
+
+async function loadAll(){
+  const errs=[];
+  const safe=p=>p.catch(e=>{ errs.push(e.message); return []; });
+  const [E,R,T,M,NI]=await Promise.all([
+    safe(sbGet('factures_emeses','select=*&order=id.asc')),
+    safe(sbGet('factures_rebudes','select=*&order=id.asc')),
+    safe(sbGet('tributs','select=*&order=id.asc')),
+    safe(sbGet('moviments_banc','select=*&order=data.desc.nullslast,id.desc')),
+    safe(sbGet('nomines_ids','select=id')),
+  ]);
+  Object.assign(S,{E,R,T,M,NIDS:NI.map(x=>x.id)});
+  if(getPin()){
+    try{ S.N=await sbRpc('payroll_list',{p_pin:getPin()}); }
+    catch(e){ sessionStorage.removeItem('pt_pin'); S.N=null; }
+  }
+  if(errs.length) toast('Could not load everything: '+errs[0].slice(0,160),'err');
+  renderAll();
+}
+
+/* ───────── record logic ───────── */
+function movsFor(id){ return S.M.filter(m=>m.registre_id===id); }
+function paysFor(id){ return movsFor(id).filter(m=>!m.es_comissio); }
+function finInfo(row){
+  const hasPro=!!(row.num_proforma||row.data_proforma||row.import_proforma!=null);
+  const hasInv=!!(row.num_factura||row.data_factura);
+  const due=row.import_factura!=null?Number(row.import_factura):(row.import_proforma!=null?Number(row.import_proforma):null);
+  const pays=paysFor(row.id);
+  const paid=pays.reduce((s,m)=>s+Math.abs(Number(m.import||0)),0);
+  const fullyPaid=pays.length>0&&(due==null||paid>=due-0.005);
+  return {hasPro,hasInv,due,paid,n:pays.length,fullyPaid,complete:hasInv&&fullyPaid,rest:due!=null?Math.max(0,due-paid):null};
+}
+function recInfo(id){
+  if(id==null) return null;
+  let r=S.E.find(x=>x.id===id); if(r) return {kind:'emesa',type:'Issued invoice',name:r.client,row:r};
+  r=S.R.find(x=>x.id===id); if(r) return {kind:'rebuda',type:'Received invoice',name:r.proveidor,row:r};
+  r=S.T.find(x=>x.id===id); if(r) return {kind:'tribut',type:'Tax',name:(r.organisme||'Hisenda')+' · '+r.concepte,row:r};
+  if(S.N){ r=S.N.find(x=>x.id===id); if(r) return {kind:'nomina',type:'Payroll',name:r.treballador+(r.periode?' · '+r.periode:''),row:r}; }
+  if(S.NIDS.includes(id)) return {kind:'nomina',type:'Payroll',name:'(locked)',row:null};
+  return null;
+}
+function simplePay(id){
+  const p=paysFor(id);
+  if(!p.length) return {done:false,html:'<span class="badge bw">Pending</span>',txt:'Pending'};
+  const m=p[0];
+  return {done:true,html:chip('ok','✓ '+(fmtDate(m.data)||'paid')+(m.banc?' · '+esc(m.banc):'')),txt:'Paid '+fmtDate(m.data)+(m.banc?' '+m.banc:'')};
+}
+
+/* ───────── navigation ───────── */
+function switchTab(view,bank){
+  curView=view; if(bank) curBank=bank;
+  document.querySelectorAll('.nav-item').forEach(t=>t.classList.toggle('on', t.dataset.view===view && (view!=='bank'||t.dataset.bank===curBank)));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+view));
+  if(view==='bank') renderBank();
 }
-
-/* ───────── DATE FILTER (shared) ───────── */
-function inRange(dateStr, from, to){
-  if(!dateStr) return true; // undated records are never filtered out
-  if(from && dateStr < from) return false;
-  if(to && dateStr > to) return false;
-  return true;
-}
-function clearFilter(prefix){
-  document.getElementById(prefix+'-f-from').value='';
-  document.getElementById(prefix+'-f-to').value='';
-  ({em:renderSwimEmeses, rb:renderSwimRebudes, nm:renderNomines, tr:renderTributs})[prefix]();
-}
-function statTile(label, value, sub, warn){
-  return `<div class="stat${warn?' warn':''}"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div>`;
-}
-
-/* ───────── EMESES ───────── */
-const LANES_EMESES=[
-  {key:'proforma',   label:'Proforma Invoice',    color:'#F59E0B'},
-  {key:'factura',    label:'Commercial Invoice',  color:'#236EFA'},
-  {key:'cobrament',  label:'Collected',           color:'#16A34A'},
-];
-let allEmeses=[], dragEmesaId=null;
-
-async function loadEmeses(){
-  try{ allEmeses=await sbGet('factures_emeses','select=*&order=id.desc'); renderSwimEmeses(); }
-  catch(e){ toast('Error: '+e.message,'err'); allEmeses=[]; renderSwimEmeses(); }
-}
-function emesaAmount(p){
-  if(p.fase==='cobrament') return p.import_cobrat;
-  if(p.fase==='factura') return p.import_factura;
-  return p.import_proforma;
-}
-function emesaGaps(p){
-  const gaps=[];
-  if((p.fase==='factura'||p.fase==='cobrament') && !p.num_proforma) gaps.push('Proforma Invoice');
-  if(p.fase==='cobrament' && !p.num_factura) gaps.push('Commercial Invoice');
-  return gaps;
-}
-function cardHtmlEmesa(p){
-  const gaps=emesaGaps(p);
-  return `<div class="swim-card${gaps.length?' has-gap':''}" draggable="true" data-id="${p.id}">
-    <div class="swim-card-top">
-      <span class="swim-card-id">#${p.id}</span>
-      ${p.notes?`<span class="badge badge-notes">Notes</span>`:''}
-      ${p.ref_banc?`<span class="swim-card-ref">${p.ref_banc}</span>`:''}
-      <button class="icon-btn" title="Edit" onclick="event.stopPropagation();openEmesaModal(${p.id})">✎</button>
-    </div>
-    <div class="swim-card-name" title="${p.descripcio||''}">${p.descripcio||'—'}</div>
-    <div class="swim-card-sub">${p.client||'—'}</div>
-    <div class="swim-card-bottom">
-      <span class="swim-card-amt">${fmtMoney(emesaAmount(p))} ${p.divisa||'EUR'}</span>
-    </div>
-    ${gaps.length?`<div class="swim-card-gap" title="Missing: ${gaps.join(', ')}">⚠️ Missing ${gaps.join(', ')}</div>`:''}
-    ${p.notes?`<div class="swim-card-notes" title="${p.notes.replace(/"/g,'&quot;')}">📝 ${p.notes}</div>`:''}
-  </div>`;
-}
-async function dropOnLaneEmesa(laneKey){
-  const id=dragEmesaId; dragEmesaId=null;
-  if(!id) return;
-  const p=allEmeses.find(x=>x.id==id);
-  if(!p||p.fase===laneKey) return;
-  const data={fase:laneKey};
-  if(laneKey==='cobrament' && !p.data_cobrament) data.data_cobrament=new Date().toISOString().split('T')[0];
-  try{ await sbPatch('factures_emeses',id,data); toast('Moved to '+laneKey,'ok'); await loadEmeses(); }
-  catch(e){ toast('Error: '+e.message,'err'); }
-}
-function emesaDate(p){ return p.fase==='cobrament' ? p.data_cobrament : (p.fase==='factura' ? p.data_factura : p.data_proforma); }
-function getFilteredEmeses(){
-  const from=document.getElementById('em-f-from').value, to=document.getElementById('em-f-to').value;
-  return allEmeses.filter(p=>inRange(emesaDate(p), from, to));
-}
-function renderStatsEmeses(rows){
-  const invoiced=rows.filter(p=>p.fase==='factura'||p.fase==='cobrament').reduce((s,p)=>s+Number(p.import_factura||0),0);
-  const collected=rows.filter(p=>p.fase==='cobrament').reduce((s,p)=>s+Number(p.import_cobrat||0),0);
-  const gaps=rows.filter(p=>emesaGaps(p).length).length;
-  document.getElementById('stats-emeses').innerHTML=
-    statTile('Records', rows.length) +
-    statTile('Invoiced', fmtMoney(invoiced)+' €') +
-    statTile('Collected', fmtMoney(collected)+' €') +
-    statTile('Pending collection', fmtMoney(invoiced-collected)+' €') +
-    statTile('Documentation gaps', gaps, gaps?'missing docs':'', gaps>0);
-}
-function renderSwimEmeses(){
-  const rows=getFilteredEmeses();
-  renderStatsEmeses(rows);
-  const byLane={}; LANES_EMESES.forEach(l=>byLane[l.key]=[]);
-  rows.forEach(p=>{ const k=p.fase||'proforma'; (byLane[k]=byLane[k]||[]).push(p); });
-  const wrap=document.getElementById('swim-emeses');
-  wrap.innerHTML=`<div class="swim-board">${LANES_EMESES.map(lane=>{
-    const items=byLane[lane.key]||[];
-    return `<div class="swim-lane">
-      <div class="swim-lane-header" style="border-top:3px solid ${lane.color}">
-        <span class="swim-lane-dot" style="background:${lane.color}"></span>
-        <span class="swim-lane-name" style="color:${lane.color}">${lane.label}</span>
-        <span class="swim-lane-count">${items.length}</span>
-      </div>
-      <div class="swim-cards" data-lane="${lane.key}">${items.map(cardHtmlEmesa).join('')}</div>
-    </div>`;
-  }).join('')}</div>`;
-  wrap.querySelectorAll('.swim-cards').forEach(zone=>{
-    zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('drag-over'); });
-    zone.addEventListener('dragleave', ()=>zone.classList.remove('drag-over'));
-    zone.addEventListener('drop', e=>{ e.preventDefault(); zone.classList.remove('drag-over'); dropOnLaneEmesa(zone.dataset.lane); });
-  });
-  wrap.querySelectorAll('.swim-card').forEach(card=>{
-    card.addEventListener('dragstart', ()=>{ dragEmesaId=card.dataset.id; card.classList.add('dragging'); });
-    card.addEventListener('dragend', ()=>card.classList.remove('dragging'));
-    card.addEventListener('click', ()=>openEmesaModal(card.dataset.id));
+function filterVals(f){ const bar=document.querySelector(`.filter-bar[data-f="${f}"]`); if(!bar) return ['','']; return [bar.querySelector('.ff').value,bar.querySelector('.ft').value]; }
+function initFilters(){
+  document.querySelectorAll('.filter-bar[data-f]').forEach(bar=>{
+    bar.innerHTML=`<label>From</label><input type="date" class="ff"><label>To</label><input type="date" class="ft"><button class="btn btn-secondary btn-sm">Clear</button>`;
+    bar.querySelectorAll('input').forEach(i=>i.addEventListener('change',renderAll));
+    bar.querySelector('button').addEventListener('click',()=>{ bar.querySelectorAll('input').forEach(i=>i.value=''); renderAll(); });
   });
 }
-let curEmesaId=null;
-function openEmesaModal(id){
-  curEmesaId=id?Number(id):null;
-  const p=curEmesaId?allEmeses.find(x=>x.id===curEmesaId):null;
-  document.getElementById('em-title').textContent=p?('Issued Invoice #'+p.id):'New Issued Invoice';
-  document.getElementById('em-client').value=p?.client||'';
-  document.getElementById('em-descripcio').value=p?.descripcio||'';
-  document.getElementById('em-data-proforma').value=p?.data_proforma||'';
-  document.getElementById('em-num-proforma').value=p?.num_proforma||'';
-  document.getElementById('em-import-proforma').value=p?.import_proforma??'';
-  document.getElementById('em-data-factura').value=p?.data_factura||'';
-  document.getElementById('em-num-factura').value=p?.num_factura||'';
-  document.getElementById('em-import-factura').value=p?.import_factura??'';
-  document.getElementById('em-data-cobrament').value=p?.data_cobrament||'';
-  document.getElementById('em-import-cobrat').value=p?.import_cobrat??'';
-  document.getElementById('em-divisa').value=p?.divisa||'EUR';
-  document.getElementById('em-ref-banc').value=p?.ref_banc||'';
-  document.getElementById('em-notes').value=p?.notes||'';
-  document.getElementById('em-del-btn').style.display=p?'':'none';
-  document.getElementById('modal-emesa').classList.add('open');
-}
-async function saveEmesa(){
-  const data={
-    client:document.getElementById('em-client').value.trim(),
-    descripcio:document.getElementById('em-descripcio').value.trim(),
-    data_proforma:document.getElementById('em-data-proforma').value||null,
-    num_proforma:document.getElementById('em-num-proforma').value.trim()||null,
-    import_proforma:document.getElementById('em-import-proforma').value||null,
-    data_factura:document.getElementById('em-data-factura').value||null,
-    num_factura:document.getElementById('em-num-factura').value.trim()||null,
-    import_factura:document.getElementById('em-import-factura').value||null,
-    data_cobrament:document.getElementById('em-data-cobrament').value||null,
-    import_cobrat:document.getElementById('em-import-cobrat').value||null,
-    divisa:document.getElementById('em-divisa').value.trim()||'EUR',
-    ref_banc:document.getElementById('em-ref-banc').value.trim()||null,
-    notes:document.getElementById('em-notes').value.trim()||null,
-  };
-  if(!data.client){ toast('Client is required','err'); return; }
-  try{
-    if(curEmesaId){ await sbPatch('factures_emeses',curEmesaId,data); }
-    else{ data.fase='proforma'; await sbPost('factures_emeses',data); }
-    toast('Saved','ok'); closeModal('modal-emesa'); await loadEmeses();
-  }catch(e){ toast('Error: '+e.message,'err'); }
-}
-async function deleteEmesa(){
-  if(!curEmesaId) return;
-  if(!confirm('Delete this issued invoice record?')) return;
-  try{ await sbDel('factures_emeses',curEmesaId); toast('Deleted','ok'); closeModal('modal-emesa'); await loadEmeses(); }
-  catch(e){ toast('Error: '+e.message,'err'); }
+
+function renderAll(){
+  const nb=S.M.filter(m=>!m.banc).length;
+  document.getElementById('nav-nobank').style.display=nb?'':'none';
+  document.getElementById('nobank-cnt').textContent=nb||'';
+  renderDashboard(); renderProformes(); renderInv('emesa'); renderInv('rebuda'); renderPayroll(); renderTaxes(); renderBank();
+  if(curReport) showReport(curReport);
 }
 
-/* ───────── REBUDES ───────── */
-const LANES_REBUDES=[
-  {key:'proforma',  label:'Proforma Invoice',    color:'#F59E0B'},
-  {key:'factura',   label:'Commercial Invoice',  color:'#236EFA'},
-  {key:'payment',   label:'Paid',                color:'#16A34A'},
-];
-let allRebudes=[], dragRebudaId=null;
+/* ───────── dashboard ───────── */
+function pendingRows(kind){
+  return (kind==='emesa'?S.E:S.R).map(r=>({r,f:finInfo(r)})).filter(x=>!x.f.complete).sort((a,b)=>a.r.id-b.r.id);
+}
+function missingText(kind,f){
+  const pay=kind==='emesa'?'Collection':'Payment';
+  const out=[]; if(!f.hasInv) out.push('Invoice');
+  if(!f.fullyPaid) out.push(f.n?'Rest of '+pay.toLowerCase():pay);
+  return out.join(' + ');
+}
+function payCell(kind,r,f){
+  if(!f.n) return chip('miss','missing');
+  if(!f.fullyPaid) return chip('part',`${f.n} ${f.n>1?'payments':'payment'} · ${fmtMoney(f.paid)} / ${fmtMoney(f.due)}`);
+  return chip('ok','✓ '+eur(f.paid,r.divisa));
+}
+function pendingTable(kind){
+  const rows=pendingRows(kind);
+  const who=kind==='emesa'?'Customer':'Supplier', payH=kind==='emesa'?'Collection':'Payment';
+  const body=rows.length?rows.map(({r,f})=>`<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})">
+      <td class="num">${r.id}</td><td>${esc(kind==='emesa'?r.client:r.proveidor)}${notesBadge(r.notes)}</td>
+      <td>${f.hasPro?chip('ok','✓ '+esc(fmtDate(r.data_proforma)||r.num_proforma||'')):'<span class="na">— not needed</span>'}</td>
+      <td>${f.hasInv?chip('ok','✓ '+esc(r.num_factura||fmtDate(r.data_factura))):chip('miss','missing')}</td>
+      <td>${payCell(kind,r,f)}</td><td class="miss-txt">${missingText(kind,f)}</td></tr>`).join('')
+    :`<tr><td colspan="6" class="empty">Nothing pending.</td></tr>`;
+  return `<div class="card"><div class="card-h">${kind==='emesa'?'Issued invoices':'Received invoices'} <span class="n">${rows.length}</span></div><div class="tbl-wrap"><table class="main-tbl">
+    <thead><tr><th style="width:7%">No.</th><th style="width:23%">${who}</th><th style="width:17%">Proforma</th><th style="width:17%">Invoice</th><th style="width:20%">${payH}</th><th style="width:16%">Missing</th></tr></thead>
+    <tbody>${body}</tbody></table></div></div>`;
+}
+function renderDashboard(){
+  const unk=S.M.filter(m=>m.registre_id==null);
+  document.getElementById('dash-stats').innerHTML=
+    statTile('Issued — pending',pendingRows('emesa').length)+
+    statTile('Received — pending',pendingRows('rebuda').length)+
+    statTile('Bank movements without record',unk.length,unk.length>0);
+  const unkBody=unk.length?unk.map(m=>`<tr><td>${esc(m.banc||'—')}</td><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}</td>
+      <td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td>
+      <td style="text-align:right"><button class="btn btn-secondary btn-sm" onclick="openMovement(${m.id},true)">Link to record</button></td></tr>`).join('')
+    :`<tr><td colspan="5" class="empty">Every bank movement has a record.</td></tr>`;
+  document.getElementById('dash-body').innerHTML=pendingTable('emesa')+pendingTable('rebuda')+
+    `<div class="card"><div class="card-h">Bank movements without a record <span class="n">${unk.length}</span></div><div class="tbl-wrap"><table class="main-tbl">
+     <thead><tr><th>Bank</th><th>Date</th><th>Description</th><th class="amt">Amount</th><th></th></tr></thead><tbody>${unkBody}</tbody></table></div></div>`;
+}
 
-async function loadRebudes(){
-  try{ allRebudes=await sbGet('factures_rebudes','select=*&order=id.desc'); renderSwimRebudes(); }
-  catch(e){ toast('Error: '+e.message,'err'); allRebudes=[]; renderSwimRebudes(); }
+/* ───────── modules ───────── */
+function proformaRows(){
+  const [from,to]=filterVals('pf');
+  return [...S.E.map(r=>({r,kind:'emesa',dir:'Issued',name:r.client})),...S.R.map(r=>({r,kind:'rebuda',dir:'Received',name:r.proveidor}))]
+    .filter(x=>finInfo(x.r).hasPro && inRange(x.r.data_proforma,from,to)).sort((a,b)=>b.r.id-a.r.id);
 }
-function rebudaAmount(p){
-  if(p.fase==='payment') return p.import_pagat;
-  if(p.fase==='factura') return p.import_factura;
-  return p.import_proforma;
+function renderProformes(){
+  const rows=proformaRows();
+  document.getElementById('tbl-proformes').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>Direction</th><th>Customer / supplier</th><th>Proforma no.</th><th>Date</th><th class="amt">Amount</th><th>Invoice</th></tr></thead><tbody>${
+    rows.length?rows.map(({r,kind,dir,name})=>`<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${dir}</td><td>${esc(name)}${notesBadge(r.notes)}</td><td>${esc(r.num_proforma||'')}</td><td>${fmtDate(r.data_proforma)}</td><td class="amt">${eur(num(r.import_proforma),r.divisa)}</td><td>${finInfo(r).hasInv?chip('ok','✓ '+esc(r.num_factura||fmtDate(r.data_factura))):chip('miss','missing')}</td></tr>`).join('')
+    :'<tr><td colspan="7" class="empty">No proformas yet.</td></tr>'}</tbody></table>`;
 }
-function rebudaGaps(p){
-  const gaps=[];
-  if((p.fase==='factura'||p.fase==='payment') && !p.num_proforma) gaps.push('Proforma Invoice');
-  if(p.fase==='payment' && !p.num_factura) gaps.push('Commercial Invoice');
-  return gaps;
+function invRows(kind){
+  const [from,to]=filterVals(kind==='emesa'?'em':'rb');
+  return (kind==='emesa'?S.E:S.R).filter(r=>inRange(r.data_factura||r.data_proforma,from,to)).slice().sort((a,b)=>b.id-a.id);
 }
-function cardHtmlRebuda(p){
-  const gaps=rebudaGaps(p);
-  return `<div class="swim-card${gaps.length?' has-gap':''}" draggable="true" data-id="${p.id}">
-    <div class="swim-card-top">
-      <span class="swim-card-id">#${p.id}</span>
-      ${p.notes?`<span class="badge badge-notes">Notes</span>`:''}
-      ${p.ref_banc?`<span class="swim-card-ref">${p.ref_banc}</span>`:''}
-      <button class="icon-btn" title="Edit" onclick="event.stopPropagation();openRebudaModal(${p.id})">✎</button>
-    </div>
-    <div class="swim-card-name" title="${p.descripcio||''}">${p.descripcio||'—'}</div>
-    <div class="swim-card-sub">${p.proveidor||'—'}</div>
-    <div class="swim-card-bottom">
-      <span class="swim-card-amt">${fmtMoney(rebudaAmount(p))} ${p.divisa||'EUR'}</span>
-    </div>
-    ${gaps.length?`<div class="swim-card-gap" title="Missing: ${gaps.join(', ')}">⚠️ Missing ${gaps.join(', ')}</div>`:''}
-    ${p.notes?`<div class="swim-card-notes" title="${p.notes.replace(/"/g,'&quot;')}">📝 ${p.notes}</div>`:''}
-  </div>`;
+function renderInv(kind){
+  const rows=invRows(kind), isE=kind==='emesa';
+  const infos=rows.map(r=>finInfo(r));
+  const total=infos.reduce((s,f)=>s+(f.due||0),0), paid=infos.reduce((s,f)=>s+f.paid,0);
+  document.getElementById(isE?'stats-emeses':'stats-rebudes').innerHTML=
+    statTile('Records',rows.length)+statTile(isE?'Invoiced':'Invoiced to us',eur(total))+statTile(isE?'Collected':'Paid',eur(paid))+
+    statTile('Pending records',infos.filter(f=>!f.complete).length,infos.some(f=>!f.complete));
+  document.getElementById(isE?'tbl-emeses':'tbl-rebudes').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>${isE?'Customer':'Supplier'}</th><th>Description</th><th>Proforma</th><th>Invoice no.</th><th>Invoice date</th><th class="amt">Amount</th><th>${isE?'Collected':'Paid'}</th><th>Status</th></tr></thead><tbody>${
+    rows.length?rows.map((r,i)=>{ const f=infos[i]; return `<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${esc(isE?r.client:r.proveidor)}${notesBadge(r.notes)}</td><td>${esc(r.descripcio||'')}</td><td>${f.hasPro?esc(r.num_proforma||'✓'):'<span class="na">—</span>'}</td><td>${f.hasInv?esc(r.num_factura||'✓'):chip('miss','missing')}</td><td>${fmtDate(r.data_factura)}</td><td class="amt">${eur(f.due,r.divisa)}</td><td>${payCell(kind,r,f)}</td><td>${f.complete?'<span class="badge bg">Complete</span>':'<span class="badge bw">Pending</span>'}</td></tr>`; }).join('')
+    :'<tr><td colspan="9" class="empty">No records yet.</td></tr>'}</tbody></table>`;
 }
-async function dropOnLaneRebuda(laneKey){
-  const id=dragRebudaId; dragRebudaId=null;
-  if(!id) return;
-  const p=allRebudes.find(x=>x.id==id);
-  if(!p||p.fase===laneKey) return;
-  const data={fase:laneKey};
-  if(laneKey==='payment' && !p.data_payment) data.data_payment=new Date().toISOString().split('T')[0];
-  try{ await sbPatch('factures_rebudes',id,data); toast('Moved to '+laneKey,'ok'); await loadRebudes(); }
-  catch(e){ toast('Error: '+e.message,'err'); }
+
+function renderPayroll(){
+  const act=document.getElementById('nm-actions'), body=document.getElementById('nm-body');
+  if(!S.N){
+    act.innerHTML='';
+    body.innerHTML=`<div class="pin-box"><div style="color:var(--blue)">${LOCK_SVG}</div><h3>Payroll is protected</h3><p>Enter the PIN to add payroll records or open payroll lists.</p>
+      <input type="password" id="pin-in" inputmode="numeric" autocomplete="off" aria-label="PIN" onkeydown="if(event.key==='Enter')unlockPayroll()">
+      <button class="btn btn-primary" style="justify-content:center;min-height:42px" onclick="unlockPayroll()">Open payroll</button>
+      <p>Stays open until you lock it or close the browser.</p></div>`;
+    return;
+  }
+  act.innerHTML=`<button class="btn btn-secondary btn-sm" onclick="exportView('nomines')">Excel</button> <button class="btn btn-secondary btn-sm" onclick="lockPayroll()">Lock</button> <button class="btn btn-primary btn-sm" onclick="openNew('nomina')">+ New</button>`;
+  const rows=S.N.slice().sort((a,b)=>b.id-a.id);
+  body.innerHTML=`<div class="view-sub">Every payroll movement, paid or pending.</div><div class="card"><div class="tbl-wrap"><table class="main-tbl"><thead><tr><th>No.</th><th>Worker</th><th>Period</th><th class="amt">Gross</th><th class="amt">Net</th><th>Payment</th></tr></thead><tbody>${
+    rows.length?rows.map(n=>`<tr class="click${n.notes?' has-notes':''}" onclick="openEdit('nomina',${n.id})"><td class="num">${n.id}</td><td>${esc(n.treballador)}${notesBadge(n.notes)}</td><td>${esc(n.periode||'')}</td><td class="amt">${eur(num(n.import_brut))}</td><td class="amt">${eur(num(n.import_net))}</td><td>${simplePay(n.id).html}</td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">No payroll records yet.</td></tr>'}</tbody></table></div></div>`;
 }
-function rebudaDate(p){ return p.fase==='payment' ? p.data_payment : (p.fase==='factura' ? p.data_factura : p.data_proforma); }
-function getFilteredRebudes(){
-  const from=document.getElementById('rb-f-from').value, to=document.getElementById('rb-f-to').value;
-  return allRebudes.filter(p=>inRange(rebudaDate(p), from, to));
+async function unlockPayroll(){
+  const pin=document.getElementById('pin-in').value.trim();
+  if(!pin) return;
+  try{ S.N=await sbRpc('payroll_list',{p_pin:pin}); sessionStorage.setItem('pt_pin',pin); toast('Payroll open','ok'); renderAll(); }
+  catch(e){ toast(/Wrong PIN/i.test(e.message)?'Wrong PIN':'Error: '+e.message,'err'); }
 }
-function renderStatsRebudes(rows){
-  const invoiced=rows.filter(p=>p.fase==='factura'||p.fase==='payment').reduce((s,p)=>s+Number(p.import_factura||0),0);
-  const paid=rows.filter(p=>p.fase==='payment').reduce((s,p)=>s+Number(p.import_pagat||0),0);
-  const gaps=rows.filter(p=>rebudaGaps(p).length).length;
-  document.getElementById('stats-rebudes').innerHTML=
-    statTile('Records', rows.length) +
-    statTile('Invoiced', fmtMoney(invoiced)+' €') +
-    statTile('Paid', fmtMoney(paid)+' €') +
-    statTile('Pending payment', fmtMoney(invoiced-paid)+' €') +
-    statTile('Documentation gaps', gaps, gaps?'missing docs':'', gaps>0);
+function lockPayroll(){ sessionStorage.removeItem('pt_pin'); S.N=null; renderAll(); }
+async function requirePin(){
+  if(S.N&&getPin()) return true;
+  switchTab('nomines'); toast('Enter the payroll PIN first','inf'); return false;
 }
-function renderSwimRebudes(){
-  const rows=getFilteredRebudes();
-  renderStatsRebudes(rows);
-  const byLane={}; LANES_REBUDES.forEach(l=>byLane[l.key]=[]);
-  rows.forEach(p=>{ const k=p.fase||'proforma'; (byLane[k]=byLane[k]||[]).push(p); });
-  const wrap=document.getElementById('swim-rebudes');
-  wrap.innerHTML=`<div class="swim-board">${LANES_REBUDES.map(lane=>{
-    const items=byLane[lane.key]||[];
-    return `<div class="swim-lane">
-      <div class="swim-lane-header" style="border-top:3px solid ${lane.color}">
-        <span class="swim-lane-dot" style="background:${lane.color}"></span>
-        <span class="swim-lane-name" style="color:${lane.color}">${lane.label}</span>
-        <span class="swim-lane-count">${items.length}</span>
-      </div>
-      <div class="swim-cards" data-lane="${lane.key}">${items.map(cardHtmlRebuda).join('')}</div>
-    </div>`;
-  }).join('')}</div>`;
-  wrap.querySelectorAll('.swim-cards').forEach(zone=>{
-    zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('drag-over'); });
-    zone.addEventListener('dragleave', ()=>zone.classList.remove('drag-over'));
-    zone.addEventListener('drop', e=>{ e.preventDefault(); zone.classList.remove('drag-over'); dropOnLaneRebuda(zone.dataset.lane); });
+
+function setTributsOrg(org){ trOrg=org; document.querySelectorAll('#tr-org-filter button').forEach(b=>b.classList.toggle('on',b.dataset.org===org)); renderTaxes(); }
+function taxRows(org){ return S.T.filter(t=>!org||(t.organisme||'Hisenda')===org).slice().sort((a,b)=>b.id-a.id); }
+function renderTaxes(){
+  const rows=taxRows(trOrg);
+  const total=rows.reduce((s,t)=>s+(num(t.import)||0),0), pend=rows.filter(t=>!simplePay(t.id).done);
+  document.getElementById('stats-tributs').innerHTML=statTile('Records',rows.length)+statTile('Total',eur(total))+statTile('Without payment',pend.length,pend.length>0);
+  document.getElementById('tbl-tributs').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>Organisme</th><th>Concept</th><th>Period</th><th class="amt">Amount</th><th>Payment</th></tr></thead><tbody>${
+    rows.length?rows.map(t=>`<tr class="click${t.notes?' has-notes':''}" onclick="openEdit('tribut',${t.id})"><td class="num">${t.id}</td><td><span class="badge ${t.organisme==='TGSS'?'badge-org-tgss':'badge-org-hisenda'}">${esc(t.organisme||'Hisenda')}</span></td><td>${esc(t.concepte)}${notesBadge(t.notes)}</td><td>${esc(t.periode||'')}</td><td class="amt">${eur(num(t.import))}</td><td>${simplePay(t.id).html}</td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">No tax records yet.</td></tr>'}</tbody></table>`;
+}
+
+function bankRows(bank){
+  const [from,to]=filterVals('bk');
+  return S.M.filter(m=>(bank==='__none'?!m.banc:m.banc===bank)&&inRange(m.data,from,to));
+}
+function movWhat(m){
+  if(m.registre_id==null) return '<span class="miss-txt">Not identified yet</span>';
+  const ri=recInfo(m.registre_id);
+  const base=ri?esc(ri.type+' · '+ri.name):'<span class="miss-txt">Record not found</span>';
+  return m.es_comissio?base+' <span class="na">(bank fee)</span>':base;
+}
+function renderBank(){
+  document.getElementById('bank-title').textContent=curBank==='__none'?'Movements without a bank':curBank+' — movements';
+  const rows=bankRows(curBank);
+  const inn=rows.filter(m=>Number(m.import)>0).reduce((s,m)=>s+Number(m.import),0), out=rows.filter(m=>Number(m.import)<0).reduce((s,m)=>s+Number(m.import),0);
+  document.getElementById('stats-bank').innerHTML=statTile('Movements',rows.length)+statTile('Money in',eur(inn))+statTile('Money out',eur(out))+statTile('Without record',rows.filter(m=>m.registre_id==null).length,rows.some(m=>m.registre_id==null));
+  document.getElementById('tbl-bank').innerHTML=`<table class="main-tbl"><thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Record</th><th>What it is</th><th>Document</th></tr></thead><tbody>${
+    rows.length?rows.map(m=>`<tr class="click${m.notes?' has-notes':''}" onclick="openMovement(${m.id})"><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}${notesBadge(m.notes)}</td><td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td><td>${m.registre_id!=null?chip('rec',m.registre_id):chip('miss','none')}</td><td>${movWhat(m)}</td><td class="na">${esc(m.document||'')}</td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">No movements yet.</td></tr>'}</tbody></table>`;
+}
+
+/* ───────── forms ───────── */
+const F={
+  client:{l:'Customer',req:1,full:1}, proveidor:{l:'Supplier',req:1,full:1}, name:{l:'Customer / supplier',req:1,full:1},
+  descripcio:{l:'Description',full:1},
+  data_proforma:{l:'Proforma date',t:'date'}, num_proforma:{l:'Proforma no.'}, import_proforma:{l:'Proforma amount',t:'number'},
+  data_factura:{l:'Invoice date',t:'date'}, num_factura:{l:'Invoice no.'}, import_factura:{l:'Invoice amount',t:'number'},
+  divisa:{l:'Currency',def:'EUR'},
+  treballador:{l:'Worker',req:1}, periode:{l:'Period'}, import_brut:{l:'Gross',t:'number'}, import_net:{l:'Net',t:'number'},
+  organisme:{l:'Organisme',t:'select',opts:['Hisenda','TGSS']}, concepte:{l:'Concept',req:1}, import:{l:'Amount',t:'number'},
+  banc:{l:'Bank',t:'select',opts:BANKS}, data:{l:'Date',t:'date'}, mdesc:{l:'Description (as in the statement)',full:1,key:'descripcio'},
+  mimport:{l:'Amount (negative = money out)',t:'number',key:'import',req:1}, es_comissio:{l:'Bank fee (not counted as payment)',t:'check',full:1},
+  notes:{l:'Notes',t:'textarea',full:1},
+};
+const FORMS={
+  new_proforma:['name','descripcio','data_proforma','num_proforma','import_proforma','divisa','notes'],
+  new_emesa:['client','descripcio','data_factura','num_factura','import_factura','divisa','notes'],
+  new_rebuda:['proveidor','descripcio','data_factura','num_factura','import_factura','divisa','notes'],
+  new_nomina:['treballador','periode','import_brut','import_net','notes'],
+  new_tribut:['organisme','concepte','periode','import','notes'],
+  new_mov:['banc','data','mimport','mdesc','es_comissio','notes'],
+  edit_emesa:['client','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','notes'],
+  edit_rebuda:['proveidor','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','notes'],
+  edit_nomina:['treballador','periode','import_brut','import_net','notes'],
+  edit_tribut:['organisme','concepte','periode','import','notes'],
+};
+function buildForm(el,form,vals,prefix){
+  el.innerHTML=FORMS[form].map(k=>{
+    const d=F[k], key=d.key||k, v=vals&&vals[key]!=null?vals[key]:(d.def||''), id=prefix+k;
+    let inp;
+    if(d.t==='select') inp=`<select id="${id}">${d.opts.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`;
+    else if(d.t==='textarea') inp=`<textarea id="${id}">${esc(v)}</textarea>`;
+    else if(d.t==='check') return `<div class="fg chk full"><input type="checkbox" id="${id}"${v===true?' checked':''}><label for="${id}" style="text-transform:none;font-size:13px;letter-spacing:0">${d.l}</label></div>`;
+    else inp=`<input id="${id}" type="${d.t||'text'}"${d.t==='number'?' step="0.01"':''} value="${esc(v)}">`;
+    return `<div class="fg${d.full?' full':''}"><label for="${id}">${d.l}${d.req?' *':''}</label>${inp}</div>`;
+  }).join('');
+  el.querySelectorAll('input,select,textarea').forEach(i=>i.addEventListener('input',()=>{ if(el.id==='nw-fields') renderSugg(); }));
+}
+function readForm(form,prefix){
+  const out={}; let missing=null;
+  FORMS[form].forEach(k=>{
+    const d=F[k], key=d.key||k, el=document.getElementById(prefix+k);
+    let v=d.t==='check'?el.checked:el.value.trim();
+    if(d.t!=='check'&&v==='') v=null;
+    if(d.req&&v==null&&!missing) missing=d.l;
+    out[key]=v;
   });
-  wrap.querySelectorAll('.swim-card').forEach(card=>{
-    card.addEventListener('dragstart', ()=>{ dragRebudaId=card.dataset.id; card.classList.add('dragging'); });
-    card.addEventListener('dragend', ()=>card.classList.remove('dragging'));
-    card.addEventListener('click', ()=>openRebudaModal(card.dataset.id));
+  return {data:out,missing};
+}
+
+/* ───────── New document ───────── */
+let NW={};
+const NW_TITLES={proforma:'New proforma',emesa:'New issued invoice',rebuda:'New received invoice',nomina:'New payroll record',tribut:'New tax record',mov:'New bank movement'};
+async function openNew(kind,opts={}){
+  if(kind==='nomina'&&!(await requirePin())) return;
+  NW={kind,mode:opts.mode||(kind==='mov'?'linked':'new'),linkId:opts.linkId??null,editMov:opts.editMov||null,fileName:null};
+  if(NW.linkId!=null) NW.mode='linked';
+  document.getElementById('nw-title').textContent=NW.editMov?'Bank movement':NW_TITLES[kind];
+  document.getElementById('nw-file').value='';
+  document.getElementById('nw-del').style.display=NW.editMov?'':'none';
+  const vals=NW.editMov?{...NW.editMov}:(kind==='mov'?{banc:BANKS.includes(curBank)?curBank:'Bankinter'}:null);
+  buildForm(document.getElementById('nw-fields'),'new_'+kind,vals,'nf-');
+  if(NW.editMov){ NW.mode=NW.editMov.registre_id!=null||opts.forceLinked?'linked':'none'; NW.linkId=NW.editMov.registre_id; }
+  renderMode();
+  document.getElementById('modal-new').classList.add('open');
+}
+function openMovement(id,link){ const m=S.M.find(x=>x.id===id); if(m) openNew('mov',{editMov:m,forceLinked:!!link}); }
+function nwFileChanged(){ const f=document.getElementById('nw-file').files[0]; NW.fileName=f?f.name:null; }
+function setMode(m){ NW.mode=m; renderMode(); }
+function renderMode(){
+  const k=NW.kind;
+  const modes=k==='mov'?[['linked','Linked to a record'],['new','New record'],['none','Not identified yet']]:[['new','New record'],['linked','Linked']];
+  document.getElementById('nw-mode').innerHTML=modes.map(([m,l])=>`<button type="button" class="${NW.mode===m?'on':''}" onclick="setMode('${m}')">${l}</button>`).join('');
+  const body=document.getElementById('nw-mode-body');
+  if(NW.mode==='linked'){
+    body.innerHTML=`<div class="fg" style="max-width:200px"><label for="nw-link">Record no.</label><input id="nw-link" type="number" value="${NW.linkId??''}" oninput="NW.linkId=this.value?Number(this.value):null;renderSugg()"></div><div id="nw-link-info" class="hint"></div><div class="hint">Suggested — same name, amount or concept:</div><div class="sugg" id="nw-sugg"></div>`;
+    renderSugg();
+  } else if(NW.mode==='new'){
+    if(k==='proforma') body.innerHTML=`<div class="fg" style="max-width:240px"><label for="nw-dir">Direction</label><select id="nw-dir"><option value="emesa">Issued (ours)</option><option value="rebuda">Received (supplier)</option></select></div>`;
+    else if(k==='mov') body.innerHTML=`<div class="grid3"><div class="fg"><label for="nw-type">Type</label><select id="nw-type"><option value="emesa">Issued invoice</option><option value="rebuda">Received invoice</option><option value="tribut">Tax</option></select></div><div class="fg" style="grid-column:span 2"><label for="nw-name">Customer / supplier / concept *</label><input id="nw-name"></div></div><div class="hint">Creates a new record number; its documents will show as missing until they arrive.</div>`;
+    else body.innerHTML=`<div class="hint">A new record number will be created when you save.</div>`;
+  } else body.innerHTML=`<div class="hint">The movement stays on the Dashboard as “without a record” until you link it.</div>`;
+}
+function candidates(){
+  const k=NW.kind, out=[];
+  const addInv=(rows,kind,onlyPending,needInv)=>rows.forEach(r=>{ const f=finInfo(r);
+    if(onlyPending&&f.complete) return; if(needInv&&f.hasInv) return;
+    out.push({id:r.id,name:kind==='emesa'?r.client:r.proveidor,text:r.descripcio||'',amt:f.rest||f.due,pending:!f.complete,
+      line:`${kind==='emesa'?'Issued':'Received'} · ${f.due!=null?eur(f.due,r.divisa):'no amount'} · ${missingText(kind,f)||'complete'}`}); });
+  if(k==='proforma'){ addInv(S.E,'emesa'); addInv(S.R,'rebuda'); }
+  if(k==='emesa') addInv(S.E,'emesa',false,true);
+  if(k==='rebuda') addInv(S.R,'rebuda',false,true);
+  if(k==='tribut'||k==='mov') S.T.forEach(t=>{ const p=simplePay(t.id).done; if(k==='mov'&&p) return; out.push({id:t.id,name:t.organisme+' '+t.concepte,text:t.periode||'',amt:num(t.import),pending:!p,line:`Tax · ${eur(num(t.import))} · ${p?'paid':'no payment yet'}`}); });
+  if((k==='nomina'||k==='mov')&&S.N) S.N.forEach(n=>{ const p=simplePay(n.id).done; if(k==='mov'&&p) return; out.push({id:n.id,name:n.treballador,text:n.periode||'',amt:num(n.import_net),pending:!p,line:`Payroll · ${n.periode||''} · ${eur(num(n.import_net))}`}); });
+  if(k==='mov'){ addInv(S.E,'emesa',true); addInv(S.R,'rebuda',true); }
+  return out;
+}
+function tokens(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=3); }
+function renderSugg(){
+  const box=document.getElementById('nw-sugg'); if(!box) return;
+  const g=id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  const k=NW.kind;
+  const nameTxt=k==='mov'?g('nf-mdesc'):[g('nf-name'),g('nf-client'),g('nf-proveidor'),g('nf-treballador'),g('nf-concepte'),g('nf-descripcio')].join(' ');
+  const amtRaw=k==='mov'?g('nf-mimport'):(g('nf-import_factura')||g('nf-import_proforma')||g('nf-import')||g('nf-import_net'));
+  const amt=amtRaw?Math.abs(Number(amtRaw)):null, toks=tokens(nameTxt);
+  const list=candidates().map(c=>{
+    let sc=0; const ct=tokens(c.name+' '+c.text);
+    sc+=Math.min(4,toks.filter(t=>ct.some(x=>x.startsWith(t)||t.startsWith(x))).length*2);
+    if(amt!=null&&c.amt!=null){ if(Math.abs(Math.abs(c.amt)-amt)<0.01) sc+=3; else if(Math.abs(Math.abs(c.amt)-amt)/Math.max(amt,1)<0.01) sc+=1; }
+    return {...c,sc};
   });
+  const hasInput=toks.length||amt!=null;
+  let shown=list.filter(c=>hasInput?c.sc>0:c.pending).sort((a,b)=>b.sc-a.sc||b.id-a.id).slice(0,5), note='';
+  if(!shown.length&&hasInput){ shown=list.filter(c=>c.pending).sort((a,b)=>b.id-a.id).slice(0,5); if(shown.length) note='<div class="hint">No match — latest pending records:</div>'; }
+  box.innerHTML=shown.length?note+shown.map(c=>`<button type="button" class="${c.id===NW.linkId?'on':''}" onclick="pickLink(${c.id})"><b>${c.id} · ${esc(c.name)}</b><span>${esc(c.line)}</span></button>`).join(''):'<div class="hint">No suggestions — type the record number.</div>';
+  const info=document.getElementById('nw-link-info'), ri=recInfo(NW.linkId);
+  if(info) info.innerHTML=NW.linkId==null?'':(ri?`Record <b>${NW.linkId}</b>: ${esc(ri.type)} · ${esc(ri.name)}`:'<span class="miss-txt">No record with this number.</span>');
 }
-let curRebudaId=null;
-function openRebudaModal(id){
-  curRebudaId=id?Number(id):null;
-  const p=curRebudaId?allRebudes.find(x=>x.id===curRebudaId):null;
-  document.getElementById('rb-title').textContent=p?('Received Invoice #'+p.id):'New Received Invoice';
-  document.getElementById('rb-proveidor').value=p?.proveidor||'';
-  document.getElementById('rb-descripcio').value=p?.descripcio||'';
-  document.getElementById('rb-data-proforma').value=p?.data_proforma||'';
-  document.getElementById('rb-num-proforma').value=p?.num_proforma||'';
-  document.getElementById('rb-import-proforma').value=p?.import_proforma??'';
-  document.getElementById('rb-data-factura').value=p?.data_factura||'';
-  document.getElementById('rb-num-factura').value=p?.num_factura||'';
-  document.getElementById('rb-import-factura').value=p?.import_factura??'';
-  document.getElementById('rb-data-payment').value=p?.data_payment||'';
-  document.getElementById('rb-import-pagat').value=p?.import_pagat??'';
-  document.getElementById('rb-divisa').value=p?.divisa||'EUR';
-  document.getElementById('rb-ref-banc').value=p?.ref_banc||'';
-  document.getElementById('rb-notes').value=p?.notes||'';
-  document.getElementById('rb-del-btn').style.display=p?'':'none';
-  document.getElementById('modal-rebuda').classList.add('open');
+function pickLink(id){ NW.linkId=id; const i=document.getElementById('nw-link'); if(i) i.value=id; renderSugg(); }
+
+function fileTarget(kind,id,name,extra){
+  const ext=NW.fileName&&NW.fileName.includes('.')?NW.fileName.split('.').pop():'pdf';
+  const label={proforma:'Proforma',emesa:'Invoice',rebuda:'Invoice',nomina:'Payroll',tribut:'Tax',mov:'Bank'}[kind];
+  const clean=s=>String(s||'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
+  const fname=[id,clean(name),clean(label+(extra?' '+extra:''))].filter(Boolean).join(' - ')+'.'+ext;
+  const folder=kind==='mov'?FOLDERS.mov+' / '+(extra||''):FOLDERS[kind];
+  return {fname,folder};
 }
-async function saveRebuda(){
-  const data={
-    proveidor:document.getElementById('rb-proveidor').value.trim(),
-    descripcio:document.getElementById('rb-descripcio').value.trim(),
-    data_proforma:document.getElementById('rb-data-proforma').value||null,
-    num_proforma:document.getElementById('rb-num-proforma').value.trim()||null,
-    import_proforma:document.getElementById('rb-import-proforma').value||null,
-    data_factura:document.getElementById('rb-data-factura').value||null,
-    num_factura:document.getElementById('rb-num-factura').value.trim()||null,
-    import_factura:document.getElementById('rb-import-factura').value||null,
-    data_payment:document.getElementById('rb-data-payment').value||null,
-    import_pagat:document.getElementById('rb-import-pagat').value||null,
-    divisa:document.getElementById('rb-divisa').value.trim()||'EUR',
-    ref_banc:document.getElementById('rb-ref-banc').value.trim()||null,
-    notes:document.getElementById('rb-notes').value.trim()||null,
-  };
-  if(!data.proveidor){ toast('Supplier is required','err'); return; }
+let lastFileName='';
+function showFileModal(id,kind,name,extra){
+  const t=fileTarget(kind,id,name,extra); lastFileName=t.fname;
+  document.getElementById('fl-title').textContent=id!=null?`Saved — record ${id}`:'Saved';
+  document.getElementById('fl-body').innerHTML=`Save the document as<br><code>${esc(t.fname)}</code><br>in the Drive folder <b>${esc(t.folder)}</b>.`;
+  document.getElementById('modal-file').classList.add('open');
+}
+function copyFileName(){ navigator.clipboard.writeText(lastFileName).then(()=>toast('File name copied','ok')); }
+
+async function saveNew(){
+  const k=NW.kind, {data,missing}=readForm('new_'+k,'nf-');
+  const btn=document.getElementById('nw-save');
   try{
-    if(curRebudaId){ await sbPatch('factures_rebudes',curRebudaId,data); }
-    else{ data.fase='proforma'; await sbPost('factures_rebudes',data); }
-    toast('Saved','ok'); closeModal('modal-rebuda'); await loadRebudes();
-  }catch(e){ toast('Error: '+e.message,'err'); }
+    btn.disabled=true;
+    let id=null, nameForFile='';
+    if(k==='mov'){
+      if(missing) throw new Error(missing+' is required');
+      data.document=NW.fileName||(NW.editMov?NW.editMov.document:null);
+      if(NW.mode==='linked'){
+        if(NW.linkId==null) throw new Error('Choose the record number');
+        if(!recInfo(NW.linkId)) throw new Error('No record with number '+NW.linkId);
+        data.registre_id=NW.linkId;
+      } else if(NW.mode==='new'){
+        const type=document.getElementById('nw-type').value, name=document.getElementById('nw-name').value.trim();
+        if(!name) throw new Error('Customer / supplier / concept is required');
+        const rec=type==='emesa'?{client:name,fase:'proforma'}:type==='rebuda'?{proveidor:name,fase:'proforma'}:{concepte:name,organisme:'Hisenda'};
+        const [created]=await sbPost(type==='emesa'?'factures_emeses':type==='rebuda'?'factures_rebudes':'tributs',rec);
+        data.registre_id=created.id;
+      } else data.registre_id=null;
+      if(data.import!=null) data.import=Number(data.import);
+      if(NW.editMov) await sbPatch('moviments_banc',NW.editMov.id,data); else await sbPost('moviments_banc',data);
+      id=data.registre_id; nameForFile=recInfo(id)?.name||''; 
+      closeModal('modal-new'); await loadAll();
+      if(NW.fileName) showFileModal(id,'mov',id!=null?(recInfo(id)?.name||''):'',`${data.banc} ${fmtDate(data.data)}`); else toast('Saved','ok');
+      return;
+    }
+    if(missing&&NW.mode==='new') throw new Error(missing+' is required');
+    if(k==='nomina'){
+      const pin=getPin();
+      if(NW.mode==='linked'){ if(!S.N.find(n=>n.id===NW.linkId)) throw new Error('No payroll record with this number'); const cur=S.N.find(n=>n.id===NW.linkId); const merged={...cur,...Object.fromEntries(Object.entries(data).filter(([,v])=>v!=null))}; const r=await sbRpc('payroll_save',{p_pin:pin,p_id:NW.linkId,p_data:merged}); id=r.id; nameForFile=r.treballador; }
+      else { const r=await sbRpc('payroll_save',{p_pin:pin,p_id:null,p_data:data}); id=r.id; nameForFile=r.treballador; }
+      closeModal('modal-new'); await loadAll();
+      if(NW.fileName) showFileModal(id,'nomina',nameForFile,data.periode||''); else toast('Saved — record '+id,'ok');
+      return;
+    }
+    let table, kindOut=k;
+    if(k==='proforma'){
+      if(NW.mode==='new'){ kindOut=document.getElementById('nw-dir').value; }
+      else { const ri=recInfo(NW.linkId); if(!ri||(ri.kind!=='emesa'&&ri.kind!=='rebuda')) throw new Error('Record '+NW.linkId+' is not an invoice record'); kindOut=ri.kind; }
+      if(data.name!=null){ data[kindOut==='emesa'?'client':'proveidor']=data.name; } delete data.name;
+    }
+    table={emesa:'factures_emeses',rebuda:'factures_rebudes',tribut:'tributs'}[kindOut];
+    if(NW.mode==='new'){
+      if(kindOut!=='tribut') data.fase=data.num_factura||data.data_factura?'factura':'proforma';
+      const [created]=await sbPost(table,data); id=created.id;
+    } else {
+      const ri=recInfo(NW.linkId);
+      if(!ri) throw new Error('No record with number '+NW.linkId);
+      if(ri.kind!==kindOut) throw new Error(`Record ${NW.linkId} is a ${ri.type.toLowerCase()}, not this type`);
+      const patch={};
+      Object.entries(data).forEach(([key,v])=>{ if(v==null) return;
+        if(key==='notes') patch.notes=ri.row.notes?ri.row.notes+'\n'+v:v;
+        else if(['client','proveidor','concepte','organisme'].includes(key)){ if(!ri.row[key]) patch[key]=v; }
+        else patch[key]=v; });
+      if(patch.num_factura||patch.data_factura) patch.fase='factura';
+      await sbPatch(table,NW.linkId,patch); id=NW.linkId;
+    }
+    const rec=recInfo(id)||{}; nameForFile=data.client||data.proveidor||(data.concepte?(data.organisme||'')+' '+data.concepte:'')||rec.name||'';
+    closeModal('modal-new'); await loadAll();
+    nameForFile=nameForFile||recInfo(id)?.name||'';
+    if(NW.fileName) showFileModal(id,k==='proforma'?'proforma':kindOut,nameForFile,kindOut==='tribut'?(data.periode||''):''); else toast('Saved — record '+id,'ok');
+  }catch(e){ toast(e.message.startsWith('{')?'Error: '+e.message.slice(0,200):e.message,'err'); }
+  finally{ btn.disabled=false; }
 }
-async function deleteRebuda(){
-  if(!curRebudaId) return;
-  if(!confirm('Delete this received invoice record?')) return;
-  try{ await sbDel('factures_rebudes',curRebudaId); toast('Deleted','ok'); closeModal('modal-rebuda'); await loadRebudes(); }
+async function deleteMovement(){
+  if(!NW.editMov||!confirm('Delete this bank movement?')) return;
+  try{ await sbDel('moviments_banc',NW.editMov.id); closeModal('modal-new'); toast('Deleted','ok'); await loadAll(); }
   catch(e){ toast('Error: '+e.message,'err'); }
 }
 
-/* ───────── NOMINES ───────── */
-let allNomines=[], curNominaId=null;
-async function loadNomines(){
-  try{ allNomines=await sbGet('nomines','select=*&order=id.desc'); renderNomines(); }
-  catch(e){ toast('Error: '+e.message,'err'); allNomines=[]; renderNomines(); }
+/* ───────── Edit record ───────── */
+let ED={};
+async function openEdit(kind,id){
+  if(kind==='nomina'&&!(await requirePin())) return;
+  const ri=recInfo(id); if(!ri||!ri.row) return;
+  ED={kind,id};
+  document.getElementById('ed-title').textContent=`Record ${id} — ${ri.type}`;
+  buildForm(document.getElementById('ed-fields'),'edit_'+kind,ri.row,'ef-');
+  const ms=movsFor(id);
+  document.getElementById('ed-movs').innerHTML=ms.length?`<table class="main-tbl"><tbody>${ms.map(m=>`<tr class="click" onclick="closeModal('modal-edit');openMovement(${m.id})"><td>${esc(m.banc||'bank not set')}</td><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}${m.es_comissio?' <span class="na">(fee)</span>':''}</td><td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td></tr>`).join('')}</tbody></table>`:'<div class="hint">No bank movements yet.</div>';
+  document.getElementById('modal-edit').classList.add('open');
 }
-function getFilteredNomines(){
-  const from=document.getElementById('nm-f-from').value, to=document.getElementById('nm-f-to').value;
-  return allNomines.filter(n=>inRange(n.data_pagament, from, to));
-}
-function renderStatsNomines(rows){
-  const gross=rows.reduce((s,n)=>s+Number(n.import_brut||0),0);
-  const net=rows.reduce((s,n)=>s+Number(n.import_net||0),0);
-  const pending=rows.filter(n=>n.estat!=='pagat').reduce((s,n)=>s+Number(n.import_net||0),0);
-  document.getElementById('stats-nomines').innerHTML=
-    statTile('Records', rows.length) +
-    statTile('Total gross', fmtMoney(gross)+' €') +
-    statTile('Total net', fmtMoney(net)+' €') +
-    statTile('Pending', fmtMoney(pending)+' €');
-}
-function renderNomines(){
-  const rows=getFilteredNomines();
-  renderStatsNomines(rows);
-  const tb=document.querySelector('#tbl-nomines tbody');
-  if(!rows.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No payroll entries yet.</td></tr>`; return; }
-  tb.innerHTML=rows.map(n=>`<tr class="${n.notes?'has-notes':''}" onclick="openNominaModal(${n.id})">
-    <td>${n.treballador||'—'}${n.notes?` <span class="badge badge-notes" title="${n.notes.replace(/"/g,'&quot;')}">Notes</span>`:''}</td>
-    <td>${n.periode||'—'}</td>
-    <td class="amt">${fmtMoney(n.import_brut)}</td>
-    <td class="amt">${fmtMoney(n.import_net)}</td>
-    <td><span class="badge ${n.estat==='pagat'?'bg':'br'}">${n.estat==='pagat'?'Paid':'Pending'}</span></td>
-    <td>${fmtDate(n.data_pagament)}</td>
-    <td>${n.ref_banc||'—'}</td>
-  </tr>`).join('');
-}
-function openNominaModal(id){
-  curNominaId=id?Number(id):null;
-  const n=curNominaId?allNomines.find(x=>x.id===curNominaId):null;
-  document.getElementById('nm-title').textContent=n?('Payroll entry #'+n.id):'New payroll entry';
-  document.getElementById('nm-treballador').value=n?.treballador||'';
-  document.getElementById('nm-periode').value=n?.periode||'';
-  document.getElementById('nm-import-brut').value=n?.import_brut??'';
-  document.getElementById('nm-import-net').value=n?.import_net??'';
-  document.getElementById('nm-estat').value=n?.estat||'pendent';
-  document.getElementById('nm-data-pagament').value=n?.data_pagament||'';
-  document.getElementById('nm-ref-banc').value=n?.ref_banc||'';
-  document.getElementById('nm-notes').value=n?.notes||'';
-  document.getElementById('nm-del-btn').style.display=n?'':'none';
-  document.getElementById('modal-nomina').classList.add('open');
-}
-async function saveNomina(){
-  const data={
-    treballador:document.getElementById('nm-treballador').value.trim(),
-    periode:document.getElementById('nm-periode').value.trim()||null,
-    import_brut:document.getElementById('nm-import-brut').value||null,
-    import_net:document.getElementById('nm-import-net').value||null,
-    estat:document.getElementById('nm-estat').value,
-    data_pagament:document.getElementById('nm-data-pagament').value||null,
-    ref_banc:document.getElementById('nm-ref-banc').value.trim()||null,
-    notes:document.getElementById('nm-notes').value.trim()||null,
-  };
-  if(!data.treballador){ toast('Worker is required','err'); return; }
+function addPaymentFromEdit(){ const id=ED.id; closeModal('modal-edit'); openNew('mov',{linkId:id}); }
+async function saveEdit(){
+  const {data,missing}=readForm('edit_'+ED.kind,'ef-');
+  if(missing){ toast(missing+' is required','err'); return; }
   try{
-    if(curNominaId){ await sbPatch('nomines',curNominaId,data); }
-    else{ await sbPost('nomines',data); }
-    toast('Saved','ok'); closeModal('modal-nomina'); await loadNomines();
+    if(ED.kind==='nomina') await sbRpc('payroll_save',{p_pin:getPin(),p_id:ED.id,p_data:data});
+    else {
+      if(ED.kind!=='tribut') data.fase=data.num_factura||data.data_factura?'factura':'proforma';
+      await sbPatch({emesa:'factures_emeses',rebuda:'factures_rebudes',tribut:'tributs'}[ED.kind],ED.id,data);
+    }
+    closeModal('modal-edit'); toast('Saved','ok'); await loadAll();
   }catch(e){ toast('Error: '+e.message,'err'); }
 }
-async function deleteNomina(){
-  if(!curNominaId) return;
-  if(!confirm('Delete this payroll entry?')) return;
-  try{ await sbDel('nomines',curNominaId); toast('Deleted','ok'); closeModal('modal-nomina'); await loadNomines(); }
-  catch(e){ toast('Error: '+e.message,'err'); }
-}
-
-/* ───────── TRIBUTS ───────── */
-let allTributs=[], curTributId=null, tributsOrgFilter='';
-async function loadTributs(){
-  try{ allTributs=await sbGet('tributs','select=*&order=id.desc'); renderTributs(); }
-  catch(e){ toast('Error: '+e.message,'err'); allTributs=[]; renderTributs(); }
-}
-function setTributsOrg(org){
-  tributsOrgFilter=org;
-  document.querySelectorAll('#tr-org-filter button').forEach(b=>b.classList.toggle('on', b.dataset.org===org));
-  renderTributs();
-}
-function getFilteredTributs(){
-  const from=document.getElementById('tr-f-from').value, to=document.getElementById('tr-f-to').value;
-  return allTributs.filter(t=>inRange(t.data_pagament, from, to) && (!tributsOrgFilter || (t.organisme||'Hisenda')===tributsOrgFilter));
-}
-function renderStatsTributs(rows){
-  const total=rows.reduce((s,t)=>s+Number(t.import||0),0);
-  const paid=rows.filter(t=>t.estat==='pagat').reduce((s,t)=>s+Number(t.import||0),0);
-  const pending=total-paid;
-  document.getElementById('stats-tributs').innerHTML=
-    statTile('Records', rows.length) +
-    statTile('Total', fmtMoney(total)+' €') +
-    statTile('Paid', fmtMoney(paid)+' €') +
-    statTile('Pending', fmtMoney(pending)+' €');
-}
-function renderTributs(){
-  const rows=getFilteredTributs();
-  renderStatsTributs(rows);
-  const tb=document.querySelector('#tbl-tributs tbody');
-  if(!rows.length){ tb.innerHTML=`<tr><td colspan="7" class="empty">No tax entries yet.</td></tr>`; return; }
-  tb.innerHTML=rows.map(t=>`<tr class="${t.notes?'has-notes':''}" onclick="openTributModal(${t.id})">
-    <td><span class="badge ${t.organisme==='TGSS'?'badge-org-tgss':'badge-org-hisenda'}">${t.organisme||'Hisenda'}</span></td>
-    <td>${t.concepte||'—'}${t.notes?` <span class="badge badge-notes" title="${t.notes.replace(/"/g,'&quot;')}">Notes</span>`:''}</td>
-    <td>${t.periode||'—'}</td>
-    <td class="amt">${fmtMoney(t.import)}</td>
-    <td><span class="badge ${t.estat==='pagat'?'bg':'br'}">${t.estat==='pagat'?'Paid':'Pending'}</span></td>
-    <td>${fmtDate(t.data_pagament)}</td>
-    <td>${t.ref_banc||'—'}</td>
-  </tr>`).join('');
-}
-function openTributModal(id){
-  curTributId=id?Number(id):null;
-  const t=curTributId?allTributs.find(x=>x.id===curTributId):null;
-  document.getElementById('tr-title').textContent=t?('Tax entry #'+t.id):'New tax entry';
-  document.getElementById('tr-organisme').value=t?.organisme||'Hisenda';
-  document.getElementById('tr-concepte').value=t?.concepte||'';
-  document.getElementById('tr-periode').value=t?.periode||'';
-  document.getElementById('tr-import').value=t?.import??'';
-  document.getElementById('tr-estat').value=t?.estat||'pendent';
-  document.getElementById('tr-data-pagament').value=t?.data_pagament||'';
-  document.getElementById('tr-ref-banc').value=t?.ref_banc||'';
-  document.getElementById('tr-notes').value=t?.notes||'';
-  document.getElementById('tr-del-btn').style.display=t?'':'none';
-  document.getElementById('modal-tribut').classList.add('open');
-}
-async function saveTribut(){
-  const data={
-    organisme:document.getElementById('tr-organisme').value,
-    concepte:document.getElementById('tr-concepte').value.trim(),
-    periode:document.getElementById('tr-periode').value.trim()||null,
-    import:document.getElementById('tr-import').value||null,
-    estat:document.getElementById('tr-estat').value,
-    data_pagament:document.getElementById('tr-data-pagament').value||null,
-    ref_banc:document.getElementById('tr-ref-banc').value.trim()||null,
-    notes:document.getElementById('tr-notes').value.trim()||null,
-  };
-  if(!data.concepte){ toast('Concept is required','err'); return; }
+async function deleteRecord(){
+  if(movsFor(ED.id).length){ toast('This record has bank movements. Unlink or delete them first.','err'); return; }
+  if(!confirm(`Delete record ${ED.id}? Its number will not be reused.`)) return;
   try{
-    if(curTributId){ await sbPatch('tributs',curTributId,data); }
-    else{ await sbPost('tributs',data); }
-    toast('Saved','ok'); closeModal('modal-tribut'); await loadTributs();
+    if(ED.kind==='nomina') await sbRpc('payroll_delete',{p_pin:getPin(),p_id:ED.id});
+    else await sbDel({emesa:'factures_emeses',rebuda:'factures_rebudes',tribut:'tributs'}[ED.kind],ED.id);
+    closeModal('modal-edit'); toast('Deleted','ok'); await loadAll();
   }catch(e){ toast('Error: '+e.message,'err'); }
 }
-async function deleteTribut(){
-  if(!curTributId) return;
-  if(!confirm('Delete this tax entry?')) return;
-  try{ await sbDel('tributs',curTributId); toast('Deleted','ok'); closeModal('modal-tribut'); await loadTributs(); }
-  catch(e){ toast('Error: '+e.message,'err'); }
-}
 
-/* ───────── EXCEL EXPORT ───────── */
-function downloadXlsx(filename, sheetName, rows){
-  const ws=XLSX.utils.aoa_to_sheet(rows);
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, sheetName);
-  XLSX.writeFile(wb, filename);
-}
-function exportCsv(which){
-  if(which==='emeses'){
-    const rows=[['ID','Client','Description','Phase','Proforma date','Proforma number','Proforma amount','Invoice date','Invoice number','Invoice amount','Currency','Collection date','Collected amount','Bank ref','Notes']];
-    getFilteredEmeses().forEach(p=>rows.push([p.id,p.client,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_cobrament,p.import_cobrat,p.ref_banc,p.notes]));
-    downloadXlsx('papertrail_issued_invoices.xlsx', 'Issued invoices', rows);
-  } else if(which==='rebudes'){
-    const rows=[['ID','Supplier','Description','Phase','Proforma date','Proforma number','Proforma amount','Invoice date','Invoice number','Invoice amount','Currency','Payment date','Paid amount','Bank ref','Notes']];
-    getFilteredRebudes().forEach(p=>rows.push([p.id,p.proveidor,p.descripcio,p.fase,p.data_proforma,p.num_proforma,p.import_proforma,p.data_factura,p.num_factura,p.import_factura,p.divisa,p.data_payment,p.import_pagat,p.ref_banc,p.notes]));
-    downloadXlsx('papertrail_received_invoices.xlsx', 'Received invoices', rows);
-  } else if(which==='nomines'){
-    const rows=[['ID','Worker','Period','Gross','Net','Status','Payment date','Bank ref','Notes']];
-    getFilteredNomines().forEach(n=>rows.push([n.id,n.treballador,n.periode,n.import_brut,n.import_net,n.estat,n.data_pagament,n.ref_banc,n.notes]));
-    downloadXlsx('papertrail_payroll.xlsx', 'Payroll', rows);
-  } else if(which==='tributs'){
-    const rows=[['ID','Organisme','Concept','Period','Amount','Status','Payment date','Bank ref','Notes']];
-    getFilteredTributs().forEach(t=>rows.push([t.id,t.organisme,t.concepte,t.periode,t.import,t.estat,t.data_pagament,t.ref_banc,t.notes]));
-    downloadXlsx('papertrail_taxes.xlsx', 'Taxes', rows);
+/* ───────── Lists / reports ───────── */
+function sec(h,cols,rows){ return {h,cols,rows}; }
+function movRowsFor(list){ return list.map(m=>[fmtDate(m.data),m.descripcio||'',{a:m.import==null?null:Number(m.import)},m.registre_id??'',m.registre_id==null?'Not identified yet':((recInfo(m.registre_id)||{}).type||'')+' · '+((recInfo(m.registre_id)||{}).name||'')+(m.es_comissio?' (bank fee)':'')]); }
+function buildReport(key){
+  const MOVC=['Date','Description','Amount','Record','What it is'];
+  if(key==='pending'){
+    const e=pendingRows('emesa'), r=pendingRows('rebuda');
+    return {title:'Pending documents',sections:[
+      sec('Issued — missing invoice',['No.','Customer','Collected'],e.filter(x=>!x.f.hasInv).map(x=>[x.r.id,x.r.client,{a:x.f.paid}])),
+      sec('Issued — missing collection',['No.','Customer','Still to collect'],e.filter(x=>!x.f.fullyPaid).map(x=>[x.r.id,x.r.client,{a:x.f.rest}])),
+      sec('Received — missing invoice',['No.','Supplier','Paid'],r.filter(x=>!x.f.hasInv).map(x=>[x.r.id,x.r.proveidor,{a:x.f.paid}])),
+      sec('Received — missing payment',['No.','Supplier','Still to pay'],r.filter(x=>!x.f.fullyPaid).map(x=>[x.r.id,x.r.proveidor,{a:x.f.rest}])),
+    ]};
+  }
+  if(key.startsWith('bank:')){ const b=key.slice(5); return {title:b+' movements',sections:[sec('',MOVC,movRowsFor(S.M.filter(m=>m.banc===b)))]}; }
+  if(key==='records'){
+    const all=[...S.E.map(r=>({id:r.id,type:'Issued invoice',name:r.client,f:finInfo(r)})),...S.R.map(r=>({id:r.id,type:'Received invoice',name:r.proveidor,f:finInfo(r)})),
+      ...S.T.map(t=>({id:t.id,type:'Tax',name:t.organisme+' · '+t.concepte})),...S.NIDS.map(id=>({id,type:'Payroll',name:(recInfo(id)||{}).name||''}))].sort((a,b)=>a.id-b.id);
+    return {title:'All records by number',sections:[sec('',['No.','Type','Name','Proforma','Invoice','Banks','Status'],all.map(x=>{
+      const banks=[...new Set(movsFor(x.id).map(m=>m.banc||'?'))].join(', ');
+      const st=x.f?(x.f.complete?'Complete':'Pending'):(paysFor(x.id).length?'Paid':'Pending');
+      return [x.id,x.type,x.name,x.f?(x.f.hasPro?'yes':'—'):'',x.f?(x.f.hasInv?'yes':'missing'):'',banks,st]; }))]};
+  }
+  if(key==='payroll'||key==='payroll-emp'){
+    if(!S.N) return {locked:true,title:'Payroll'};
+    let rows=S.N.slice().sort((a,b)=>a.id-b.id);
+    const emps=[...new Set(rows.map(n=>n.treballador))].sort();
+    let sel='';
+    if(key==='payroll-emp'){ sel=document.getElementById('rep-emp')?.value||emps[0]||''; rows=rows.filter(n=>n.treballador===sel); }
+    return {title:key==='payroll'?'Payroll movements':'Payroll of one employee',emps:key==='payroll-emp'?emps:null,sel,
+      sections:[sec('',['No.','Worker','Period','Gross','Net','Payment'],rows.map(n=>[n.id,n.treballador,n.periode||'',{a:num(n.import_brut)},{a:num(n.import_net)},simplePay(n.id).txt]))]};
+  }
+  if(key.startsWith('taxes')){
+    const org=key.includes(':')?key.split(':')[1]:'';
+    return {title:org?org+' only':'Tax movements',sections:[sec('',['No.','Organisme','Concept','Period','Amount','Payment'],taxRows(org).slice().sort((a,b)=>a.id-b.id).map(t=>[t.id,t.organisme||'Hisenda',t.concepte,t.periode||'',{a:num(t.import)},simplePay(t.id).txt]))]};
   }
 }
+function cellHtml(v){ return v&&typeof v==='object'?`<td class="amt">${v.a==null?'—':fmtMoney(v.a)}</td>`:`<td>${esc(v)}</td>`; }
+function xl(v){ return v&&typeof v==='object'?(v.a==null?'':v.a):v; }
+function showReport(key){
+  curReport=key;
+  document.querySelectorAll('.blk button').forEach(b=>b.classList.toggle('on',b.dataset.rep===key));
+  const rep=buildReport(key), out=document.getElementById('rep-out');
+  if(rep.locked){ out.innerHTML=`<div class="card"><div class="empty">Payroll lists need the PIN. <button class="btn btn-primary btn-sm" onclick="switchTab('nomines')">Enter PIN</button></div></div>`; return; }
+  const empSel=rep.emps?`<select id="rep-emp" onchange="showReport('payroll-emp')" style="margin-left:8px;padding:5px 8px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit">${rep.emps.map(e=>`<option${e===rep.sel?' selected':''}>${esc(e)}</option>`).join('')}</select>`:'';
+  out.innerHTML=`<div class="card"><div class="card-h">${esc(rep.title)}${empSel}<span style="flex:1"></span><button class="btn btn-secondary btn-sm" onclick="exportReport()">Excel</button></div>${
+    rep.sections.map(s=>`${s.h?`<div class="rep-sec">${esc(s.h)} <span class="na">(${s.rows.length})</span></div>`:''}<div class="tbl-wrap"><table class="main-tbl"><thead><tr>${s.cols.map((c,i)=>`<th${s.rows[0]&&s.rows[0][i]&&typeof s.rows[0][i]==='object'?' class="amt"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+      s.rows.length?s.rows.map(r=>`<tr>${r.map(cellHtml).join('')}</tr>`).join(''):`<tr><td colspan="${s.cols.length}" class="empty">Nothing here.</td></tr>`}</tbody></table></div>`).join('')}</div>`;
+}
+function reportAoa(rep){ const aoa=[[rep.title+(rep.sel?' — '+rep.sel:'')],[]]; rep.sections.forEach(s=>{ if(s.h) aoa.push([s.h]); aoa.push(s.cols); s.rows.forEach(r=>aoa.push(r.map(xl))); aoa.push([]); }); return aoa; }
+function exportReport(){ if(!curReport) return; const rep=buildReport(curReport); if(rep.locked) return; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(reportAoa(rep)),'List'); XLSX.writeFile(wb,'papertrail_'+curReport.replace(/[^a-z0-9]+/gi,'_')+'.xlsx'); }
+function exportView(which){
+  const wb=XLSX.utils.book_new(); let aoa, name;
+  if(which==='proformes'){ name='Proformas'; aoa=[['No.','Direction','Customer / supplier','Proforma no.','Date','Amount','Invoice']]; proformaRows().forEach(({r,dir,name:n})=>aoa.push([r.id,dir,n,r.num_proforma,fmtDate(r.data_proforma),num(r.import_proforma),r.num_factura||''])); }
+  if(which==='emeses'||which==='rebudes'){ const k=which==='emeses'?'emesa':'rebuda'; name=which==='emeses'?'Issued invoices':'Received invoices'; aoa=[['No.',k==='emesa'?'Customer':'Supplier','Description','Proforma no.','Proforma date','Invoice no.','Invoice date','Amount','Currency',k==='emesa'?'Collected':'Paid','Status','Notes']]; invRows(k).forEach(r=>{ const f=finInfo(r); aoa.push([r.id,k==='emesa'?r.client:r.proveidor,r.descripcio,r.num_proforma,fmtDate(r.data_proforma),r.num_factura,fmtDate(r.data_factura),f.due,r.divisa,f.paid,f.complete?'Complete':'Pending: '+missingText(k,f),r.notes]); }); }
+  if(which==='nomines'){ if(!S.N) return; name='Payroll'; aoa=[['No.','Worker','Period','Gross','Net','Payment','Notes']]; S.N.forEach(n=>aoa.push([n.id,n.treballador,n.periode,num(n.import_brut),num(n.import_net),simplePay(n.id).txt,n.notes])); }
+  if(which==='tributs'){ name='Taxes'; aoa=[['No.','Organisme','Concept','Period','Amount','Payment','Notes']]; taxRows(trOrg).forEach(t=>aoa.push([t.id,t.organisme,t.concepte,t.periode,num(t.import),simplePay(t.id).txt,t.notes])); }
+  if(which==='bank'){ name=curBank==='__none'?'No bank':curBank; aoa=[['Date','Description','Amount','Record','What it is','Document']]; { const br=bankRows(curBank); movRowsFor(br).forEach((r,i)=>aoa.push([...r.map(xl),br[i].document||''])); } }
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),name.slice(0,31));
+  XLSX.writeFile(wb,'papertrail_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.xlsx');
+}
+function exportEverything(){
+  const wb=XLSX.utils.book_new();
+  const add=(n,aoa)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),n);
+  add('Pending',reportAoa(buildReport('pending')));
+  add('Records',reportAoa(buildReport('records')));
+  [['emesa','Issued invoices'],['rebuda','Received invoices']].forEach(([k,n])=>{ const aoa=[['No.',k==='emesa'?'Customer':'Supplier','Description','Proforma no.','Proforma date','Invoice no.','Invoice date','Amount','Currency',k==='emesa'?'Collected':'Paid','Status','Notes']]; (k==='emesa'?S.E:S.R).forEach(r=>{ const f=finInfo(r); aoa.push([r.id,k==='emesa'?r.client:r.proveidor,r.descripcio,r.num_proforma,fmtDate(r.data_proforma),r.num_factura,fmtDate(r.data_factura),f.due,r.divisa,f.paid,f.complete?'Complete':'Pending: '+missingText(k,f),r.notes]); }); add(n,aoa); });
+  add('Taxes',reportAoa(buildReport('taxes')));
+  if(S.N) add('Payroll',reportAoa(buildReport('payroll')));
+  BANKS.forEach(b=>add(b,reportAoa(buildReport('bank:'+b))));
+  XLSX.writeFile(wb,'papertrail_everything.xlsx');
+  if(!S.N) toast('Payroll left out: it needs the PIN','inf');
+}
 
-/* ───────── INIT ───────── */
-loadEmeses();
-loadRebudes();
-loadNomines();
-loadTributs();
+/* ───────── init ───────── */
+initFilters();
+loadAll();
 </script>
 </body>
 </html>

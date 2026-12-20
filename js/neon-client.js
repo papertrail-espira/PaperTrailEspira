@@ -102,6 +102,18 @@ async function sbPatch(t,id,d){
   if(!r.ok) throw new Error(await r.text());
   return r.json();
 }
+async function sbRpc(fn,args){
+  const s = await ensureSession();
+  if(!s){ location.replace('login.html'); throw new Error('Session expired'); }
+  const r = await fetch(`${NEON_DATA_API_URL}/rpc/${fn}`, { method:'POST', headers:getHDR(), body:JSON.stringify(args||{}) });
+  if(!r.ok){
+    const txt = await r.text();
+    let msg = txt; try{ msg = JSON.parse(txt).message || txt; }catch(e){}
+    throw new Error(msg);
+  }
+  const txt = await r.text();
+  return txt ? JSON.parse(txt) : null;
+}
 async function sbDel(t,id){
   const s = await ensureSession();
   if(!s){ location.replace('login.html'); throw new Error('Session expired'); }
