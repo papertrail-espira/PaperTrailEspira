@@ -636,6 +636,7 @@ const F={
   data_proforma:{l:'Proforma date',t:'date'}, num_proforma:{l:'Proforma no.'}, import_proforma:{l:'Proforma amount',t:'number'},
   data_factura:{l:'Invoice date',t:'date'}, num_factura:{l:'Invoice no.'}, import_factura:{l:'Invoice amount',t:'number'},
   divisa:{l:'Currency',def:'EUR'},
+  data_declaracio:{l:'Declare in quarter from (empty = invoice date)',t:'date'},
   treballador:{l:'Worker',req:1}, periode:{l:'Period'}, import_brut:{l:'Gross',t:'number'}, import_net:{l:'Net',t:'number'},
   organisme:{l:'Organisme',t:'select',opts:['Hisenda','TGSS']}, concepte:{l:'Concept',req:1}, import:{l:'Amount',t:'number'},
   banc:{l:'Bank',t:'select',opts:BANKS}, data:{l:'Date',t:'date'}, mdesc:{l:'Description (as in the statement)',full:1,key:'descripcio'},
@@ -645,12 +646,12 @@ const F={
 const FORMS={
   new_proforma:['name','descripcio','data_proforma','num_proforma','import_proforma','divisa','notes'],
   new_emesa:['client','descripcio','data_factura','num_factura','import_factura','divisa','notes'],
-  new_rebuda:['proveidor','descripcio','data_factura','num_factura','import_factura','divisa','notes'],
+  new_rebuda:['proveidor','descripcio','data_factura','num_factura','import_factura','divisa','data_declaracio','notes'],
   new_nomina:['treballador','periode','import_brut','import_net','notes'],
   new_tribut:['organisme','concepte','periode','import','notes'],
   new_mov:['banc','data','mimport','mdesc','es_comissio','notes'],
   edit_emesa:['client','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','notes'],
-  edit_rebuda:['proveidor','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','notes'],
+  edit_rebuda:['proveidor','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','data_declaracio','notes'],
   edit_nomina:['treballador','periode','import_brut','import_net','notes'],
   edit_tribut:['organisme','concepte','periode','import','notes'],
 };
@@ -894,12 +895,13 @@ function buildReport(key){
     const inP=d=>d&&String(d).slice(0,10)>=repFrom&&String(d).slice(0,10)<=repTo;
     const byDate=(a,b)=>String(a.data_factura).localeCompare(String(b.data_factura))||a.id-b.id;
     const st=r=>{ const f=finInfo(r); return f.fullyPaid?'yes':(f.n?'partly':'no'); };
-    const e=S.E.filter(r=>inP(r.data_factura)).sort(byDate), rb=S.R.filter(r=>inP(r.data_factura)).sort(byDate);
+    const dDecl=r=>r.data_declaracio||r.data_factura, late=r=>r.data_declaracio&&String(r.data_declaracio).slice(0,10)!==String(r.data_factura||'').slice(0,10);
+    const e=S.E.filter(r=>inP(r.data_factura)).sort(byDate), rb=S.R.filter(r=>inP(dDecl(r))).sort((a,b)=>String(dDecl(a)).localeCompare(String(dDecl(b)))||a.id-b.id);
     const miss=[...S.E.map(r=>[r,'Issued',r.client]),...S.R.map(r=>[r,'Received',r.proveidor])]
       .filter(([r])=>!finInfo(r).hasInv&&paysFor(r.id).some(m=>inP(m.data))).sort((a,b)=>a[0].id-b[0].id);
     return {title:'Invoices for the gestoria',sel:fmtDate(repFrom)+' to '+fmtDate(repTo),dates:true,sections:[
       sec('Issued invoices — folder 2. Issued Invoices',['Record','Invoice no.','Invoice date','Customer','Amount','Currency','Collected'],e.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.client,{a:num(r.import_factura)},r.divisa||'EUR',st(r)])),
-      sec('Received invoices — folder 3. Received Invoices',['Record','Invoice no.','Invoice date','Supplier','Amount','Currency','Paid'],rb.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.proveidor,{a:num(r.import_factura)},r.divisa||'EUR',st(r)])),
+      sec('Received invoices — folder 3. Received Invoices',['Record','Invoice no.','Invoice date','Supplier','Amount','Currency','Paid','Note'],rb.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.proveidor,{a:num(r.import_factura)},r.divisa||'EUR',st(r),late(r)?'Late invoice — declared from '+fmtDate(r.data_declaracio):''])),
       sec('Paid in this period but the invoice is still missing',['Record','Type','Customer / supplier','Paid'],miss.map(([r,t,n])=>[r.id,t,n,{a:finInfo(r).paid}])),
     ]};
   }
