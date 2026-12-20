@@ -96,6 +96,8 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .blk-h{font-size:10.5px;font-weight:700;color:var(--accent);letter-spacing:.6px;border:1px solid var(--border);border-radius:6px;padding:6px 10px;display:flex;align-items:center;gap:6px}
 .blk button{text-align:left;border:1px solid var(--border);border-radius:6px;background:#fff;padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;font-family:inherit}
 .blk button:hover,.blk button.on{border-color:var(--accent);color:var(--blue);background:var(--accent-soft)}
+.rep-dates{display:inline-flex;align-items:center;gap:6px;margin-left:14px;font-size:12px;font-weight:500;color:var(--muted)}
+.rep-dates input{padding:4px 8px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:12px}
 .rep-sec{padding:12px 16px 4px;font-size:13px;font-weight:600;color:var(--blue)}
 /* pin */
 .pin-box{max-width:380px;margin:60px auto;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:30px;text-align:center;display:flex;flex-direction:column;gap:14px}
@@ -244,6 +246,8 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <div class="blocks">
       <div class="blk"><div class="blk-h">PENDING</div>
         <button data-rep="pending" onclick="showReport('pending')">Pending documents</button></div>
+      <div class="blk"><div class="blk-h">INVOICES</div>
+        <button data-rep="invoices" onclick="showReport('invoices')">Invoices for the gestoria</button></div>
       <div class="blk"><div class="blk-h">BANKS</div>
         <button data-rep="bank:BKT EUR" onclick="showReport('bank:BKT EUR')">BKT EUR movements</button>
         <button data-rep="bank:BKT USD" onclick="showReport('bank:BKT USD')">BKT USD movements</button>
@@ -360,6 +364,9 @@ function notesBadge(n){ return n?`<span class="note-ic" title="${esc(n)}" aria-l
 /* ───────── state ───────── */
 const S={E:[],R:[],T:[],M:[],N:null,NIDS:[]};
 let curView='dashboard', curBank='BKT EUR', trOrg='', curReport=null;
+const qOf=d=>{ const y=d.getFullYear(), q=Math.floor(d.getMonth()/3); return [y,q]; };
+function qRange(y,q){ const m=q*3, end=new Date(y,m+3,0); const p=n=>String(n).padStart(2,'0'); return [`${y}-${p(m+1)}-01`,`${y}-${p(m+3)}-${p(end.getDate())}`]; }
+let [repFrom,repTo]=qRange(...qOf(new Date()));
 function getPin(){ return sessionStorage.getItem('pt_pin'); }
 
 async function loadAll(){
@@ -883,6 +890,19 @@ function buildReport(key){
       sec('Received — missing payment',['No.','Supplier','Still to pay'],r.filter(x=>!x.f.fullyPaid).map(x=>[x.r.id,x.r.proveidor,{a:x.f.rest}])),
     ]};
   }
+  if(key==='invoices'){
+    const inP=d=>d&&String(d).slice(0,10)>=repFrom&&String(d).slice(0,10)<=repTo;
+    const byDate=(a,b)=>String(a.data_factura).localeCompare(String(b.data_factura))||a.id-b.id;
+    const st=r=>{ const f=finInfo(r); return f.fullyPaid?'yes':(f.n?'partly':'no'); };
+    const e=S.E.filter(r=>inP(r.data_factura)).sort(byDate), rb=S.R.filter(r=>inP(r.data_factura)).sort(byDate);
+    const miss=[...S.E.map(r=>[r,'Issued',r.client]),...S.R.map(r=>[r,'Received',r.proveidor])]
+      .filter(([r])=>!finInfo(r).hasInv&&paysFor(r.id).some(m=>inP(m.data))).sort((a,b)=>a[0].id-b[0].id);
+    return {title:'Invoices for the gestoria',sel:fmtDate(repFrom)+' to '+fmtDate(repTo),dates:true,sections:[
+      sec('Issued invoices — folder 2. Issued Invoices',['Record','Invoice no.','Invoice date','Customer','Amount','Currency','Collected'],e.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.client,{a:num(r.import_factura)},r.divisa||'EUR',st(r)])),
+      sec('Received invoices — folder 3. Received Invoices',['Record','Invoice no.','Invoice date','Supplier','Amount','Currency','Paid'],rb.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.proveidor,{a:num(r.import_factura)},r.divisa||'EUR',st(r)])),
+      sec('Paid in this period but the invoice is still missing',['Record','Type','Customer / supplier','Paid'],miss.map(([r,t,n])=>[r.id,t,n,{a:finInfo(r).paid}])),
+    ]};
+  }
   if(key.startsWith('bank:')){ const b=key.slice(5); return {title:b+' movements',sections:[sec('',MOVC,movRowsFor(S.M.filter(m=>m.banc===b)))]}; }
   if(key==='records'){
     const all=[...S.E.map(r=>({id:r.id,type:'Issued invoice',name:r.client,f:finInfo(r)})),...S.R.map(r=>({id:r.id,type:'Received invoice',name:r.proveidor,f:finInfo(r)})),
@@ -914,12 +934,15 @@ function showReport(key){
   const rep=buildReport(key), out=document.getElementById('rep-out');
   if(rep.locked){ out.innerHTML=`<div class="card"><div class="empty">Payroll lists need the PIN. <button class="btn btn-primary btn-sm" onclick="switchTab('nomines')">Enter PIN</button></div></div>`; return; }
   const empSel=rep.emps?`<select id="rep-emp" onchange="showReport('payroll-emp')" style="margin-left:8px;padding:5px 8px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit">${rep.emps.map(e=>`<option${e===rep.sel?' selected':''}>${esc(e)}</option>`).join('')}</select>`:'';
-  out.innerHTML=`<div class="card"><div class="card-h">${esc(rep.title)}${empSel}<span style="flex:1"></span><button class="btn btn-secondary btn-sm" onclick="exportReport()">Excel</button></div>${
+  const [qy]=qOf(new Date(repFrom));
+  const dateSel=rep.dates?`<span class="rep-dates">From <input type="date" value="${repFrom}" onchange="repFrom=this.value;showReport(curReport)"> To <input type="date" value="${repTo}" onchange="repTo=this.value;showReport(curReport)">
+    ${[0,1,2,3].map(q=>{ const [f,t]=qRange(qy,q); return `<button class="btn btn-sm ${f===repFrom&&t===repTo?'btn-primary':'btn-secondary'}" onclick="[repFrom,repTo]=qRange(${qy},${q});showReport(curReport)">${q+1}T ${qy}</button>`; }).join('')}</span>`:'';
+  out.innerHTML=`<div class="card"><div class="card-h">${esc(rep.title)}${empSel}${dateSel}<span style="flex:1"></span><button class="btn btn-secondary btn-sm" onclick="exportReport()">Excel</button></div>${
     rep.sections.map(s=>`${s.h?`<div class="rep-sec">${esc(s.h)} <span class="na">(${s.rows.length})</span></div>`:''}<div class="tbl-wrap"><table class="main-tbl"><thead><tr>${s.cols.map((c,i)=>`<th${s.rows[0]&&s.rows[0][i]&&typeof s.rows[0][i]==='object'?' class="amt"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
       s.rows.length?s.rows.map(r=>`<tr>${r.map(cellHtml).join('')}</tr>`).join(''):`<tr><td colspan="${s.cols.length}" class="empty">Nothing here.</td></tr>`}</tbody></table></div>`).join('')}</div>`;
 }
 function reportAoa(rep){ const aoa=[[rep.title+(rep.sel?' — '+rep.sel:'')],[]]; rep.sections.forEach(s=>{ if(s.h) aoa.push([s.h]); aoa.push(s.cols); s.rows.forEach(r=>aoa.push(r.map(xl))); aoa.push([]); }); return aoa; }
-function exportReport(){ if(!curReport) return; const rep=buildReport(curReport); if(rep.locked) return; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(reportAoa(rep)),'List'); XLSX.writeFile(wb,'papertrail_'+curReport.replace(/[^a-z0-9]+/gi,'_')+'.xlsx'); }
+function exportReport(){ if(!curReport) return; const rep=buildReport(curReport); if(rep.locked) return; const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(reportAoa(rep)),'List'); XLSX.writeFile(wb,'papertrail_'+curReport.replace(/[^a-z0-9]+/gi,'_')+(rep.dates?'_'+repFrom+'_'+repTo:'')+'.xlsx'); }
 function exportView(which){
   const wb=XLSX.utils.book_new(); let aoa, name;
   if(which==='proformes'){ name='Proformas'; aoa=[['No.','Direction','Customer / supplier','Proforma no.','Date','Amount','Invoice']]; proformaRows().forEach(({r,dir,name:n})=>aoa.push([r.id,dir,n,r.num_proforma,fmtDate(r.data_proforma),num(r.import_proforma),r.num_factura||''])); }
