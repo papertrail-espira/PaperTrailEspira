@@ -61,6 +61,24 @@ async function authSignIn(email, password){
   return saveSession(tokenData.token, data.user);
 }
 
+async function authChangePassword(currentPassword, newPassword){
+  const r = await fetch(`${NEON_AUTH_URL}/change-password`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    credentials:'include',
+    body: JSON.stringify({ currentPassword, newPassword, revokeOtherSessions:false })
+  });
+  let data = {}; try{ data = await r.json(); }catch(e){}
+  if(!r.ok){
+    const m = data.message || '';
+    if(/invalid password|incorrect/i.test(m)) throw new Error('The current password is wrong.');
+    if(/too short/i.test(m)) throw new Error('The new password is too short (at least 8 characters).');
+    if(r.status===401) throw new Error('Session expired: sign out, sign in again and retry.');
+    throw new Error(m || 'Could not change the password.');
+  }
+  return data;
+}
+
 async function doLogout(){
   try{ await fetch(`${NEON_AUTH_URL}/sign-out`, { method:'POST', credentials:'include' }); }catch(e){}
   localStorage.removeItem('pt_session');

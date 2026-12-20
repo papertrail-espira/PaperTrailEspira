@@ -157,6 +157,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   <div id="sidebar-ftr">
     <a class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:10px;justify-content:center" href="https://drive.google.com/drive/folders/1hHQqQeQ0I9aRo5jPgNrRzAw9HXVxyzq8" target="_blank" rel="noopener">Documents folder</a>
     <span class="who">Signed in as <span id="user-email">—</span></span>
+    <button class="btn btn-secondary btn-sm" onclick="openPwd()" style="width:100%;margin-bottom:6px">Change password</button>
     <button class="btn btn-secondary btn-sm" onclick="doLogout()" style="width:100%">Sign out</button>
   </div>
 </nav>
@@ -326,6 +327,21 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   </div>
 </div>
 
+<!-- Change sign-in password -->
+<div class="overlay" id="modal-pwd">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hdr"><h3>Change password</h3><button class="modal-close" aria-label="Close" onclick="closeModal('modal-pwd')">&times;</button></div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="fg"><label for="pwd-cur">Current password</label><input type="password" id="pwd-cur" autocomplete="current-password"></div>
+      <div class="fg"><label for="pwd-new">New password</label><input type="password" id="pwd-new" autocomplete="new-password"></div>
+      <div class="fg"><label for="pwd-new2">Repeat new password</label><input type="password" id="pwd-new2" autocomplete="new-password" onkeydown="if(event.key==='Enter')savePwd()"></div>
+    </div>
+    <div class="modal-ftr"><div style="flex:1"></div>
+      <button class="btn btn-secondary" onclick="closeModal('modal-pwd')">Cancel</button>
+      <button class="btn btn-primary" id="pwd-btn" onclick="savePwd()">Save</button></div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -346,6 +362,21 @@ function fmtMoney(n){ return n==null||n===''||isNaN(n)?'—':Number(n).toLocaleS
 function eur(n,cur){ return n==null?'—':fmtMoney(n)+' '+(cur&&cur!=='EUR'?cur:'€'); }
 function fmtDate(d){ if(!d) return ''; const [y,m,dd]=String(d).slice(0,10).split('-'); return `${dd}.${m}.${y}`; }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openPwd(){
+  ['pwd-cur','pwd-new','pwd-new2'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('modal-pwd').classList.add('open');
+  setTimeout(()=>document.getElementById('pwd-cur').focus(),50);
+}
+async function savePwd(){
+  const cur=document.getElementById('pwd-cur').value, nw=document.getElementById('pwd-new').value, nw2=document.getElementById('pwd-new2').value;
+  if(!cur||!nw){ toast('Fill in all the boxes','err'); return; }
+  if(nw.length<8){ toast('The new password needs at least 8 characters','err'); return; }
+  if(nw!==nw2){ toast('The two new passwords are not the same','err'); return; }
+  const btn=document.getElementById('pwd-btn'); btn.disabled=true;
+  try{ await authChangePassword(cur,nw); closeModal('modal-pwd'); toast('Password changed','ok'); }
+  catch(e){ toast(e.message,'err'); }
+  finally{ btn.disabled=false; }
+}
 function inRange(d,from,to){ if(!d) return true; if(from&&d<from) return false; if(to&&d>to) return false; return true; }
 function chip(cls,txt){ return `<span class="chip ${cls}">${txt}</span>`; }
 function statTile(label,value,warn){ return `<div class="stat${warn?' warn':''}"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`; }
