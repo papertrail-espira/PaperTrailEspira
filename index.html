@@ -81,6 +81,10 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .seg button{border:none;background:#fff;color:var(--muted);font-size:12.5px;font-weight:600;padding:7px 14px;cursor:pointer;font-family:inherit}
 .seg button+button{border-left:1px solid var(--border)}
 .seg button.on{background:var(--accent);color:#fff}
+.acts{width:1%;white-space:nowrap}
+.acts div{display:flex;gap:6px;justify-content:flex-end}
+.acts button{width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.acts button:hover{border-color:var(--accent);color:var(--accent)}
 .empty{text-align:center;padding:28px 20px;color:var(--muted)}
 /* lists */
 .blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
@@ -122,7 +126,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .save-as{background:#F4F6F8;border-radius:8px;padding:12px;font-size:13px;line-height:1.6}
 .save-as code{font-family:inherit;font-weight:700;background:#fff;border:1px solid var(--border);border-radius:6px;padding:2px 6px;user-select:all}
 #toast{position:fixed;bottom:22px;right:22px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{padding:11px 18px;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:tin .3s ease;pointer-events:auto;max-width:420px}
+.toast{padding:11px 18px;border-radius:var(--r);font-size:13px;font-weight:600;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:tin .3s ease;pointer-events:none;max-width:420px}
 .toast.ok{background:var(--green)}.toast.err{background:var(--red)}.toast.inf{background:var(--blue)}
 @keyframes tin{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
 @media (prefers-reduced-motion: reduce){.toast{animation:none}}
@@ -142,9 +146,10 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <div class="nav-item" data-view="nomines" onclick="switchTab('nomines')">Payroll <svg class="lock" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
     <div class="nav-item" data-view="tributs" onclick="switchTab('tributs')">Taxes</div>
     <div class="nav-sec">BANKS</div>
-    <div class="nav-item" data-view="bank" data-bank="Bankinter" onclick="switchTab('bank','Bankinter')">Bankinter</div>
-    <div class="nav-item" data-view="bank" data-bank="Santander" onclick="switchTab('bank','Santander')">Santander</div>
-    <div class="nav-item" data-view="bank" data-bank="Wise" onclick="switchTab('bank','Wise')">Wise</div>
+    <div class="nav-item" data-view="bank" data-bank="BKT EUR" onclick="switchTab('bank','BKT EUR')">BKT EUR</div>
+    <div class="nav-item" data-view="bank" data-bank="BKT USD" onclick="switchTab('bank','BKT USD')">BKT USD</div>
+    <div class="nav-item" data-view="bank" data-bank="BSAN" onclick="switchTab('bank','BSAN')">BSAN</div>
+    <div class="nav-item" data-view="bank" data-bank="WISE" onclick="switchTab('bank','WISE')">WISE</div>
     <div class="nav-item" data-view="bank" data-bank="__none" id="nav-nobank" style="display:none" onclick="switchTab('bank','__none')">Bank not set <span class="cnt" id="nobank-cnt"></span></div>
     <div class="nav-sec">OTHER</div>
     <div class="nav-item" data-view="lists" onclick="switchTab('lists')">Lists</div>
@@ -223,6 +228,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <button class="btn btn-primary btn-sm" onclick="openNew('mov')">+ New</button></div>
     <div class="view-sub">Each movement shows its record number on the right. That number is the name of the document in the Drive folder.</div>
     <div class="filter-bar" data-f="bk"></div>
+    <div id="bank-bulk"></div>
     <div class="stats-row" id="stats-bank"></div>
     <div class="card"><div class="tbl-wrap" id="tbl-bank"></div></div>
   </div>
@@ -234,9 +240,10 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <div class="blk"><div class="blk-h">PENDING</div>
         <button data-rep="pending" onclick="showReport('pending')">Pending documents</button></div>
       <div class="blk"><div class="blk-h">BANKS</div>
-        <button data-rep="bank:Bankinter" onclick="showReport('bank:Bankinter')">Bankinter movements</button>
-        <button data-rep="bank:Santander" onclick="showReport('bank:Santander')">Santander movements</button>
-        <button data-rep="bank:Wise" onclick="showReport('bank:Wise')">Wise movements</button>
+        <button data-rep="bank:BKT EUR" onclick="showReport('bank:BKT EUR')">BKT EUR movements</button>
+        <button data-rep="bank:BKT USD" onclick="showReport('bank:BKT USD')">BKT USD movements</button>
+        <button data-rep="bank:BSAN" onclick="showReport('bank:BSAN')">BSAN movements</button>
+        <button data-rep="bank:WISE" onclick="showReport('bank:WISE')">WISE movements</button>
         <button data-rep="records" onclick="showReport('records')">All records by number</button></div>
       <div class="blk"><div class="blk-h">PAYROLL <svg aria-hidden="true" style="margin-left:auto" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg> PIN</div>
         <button data-rep="payroll" onclick="showReport('payroll')">Payroll movements</button>
@@ -308,6 +315,17 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   </div>
 </div>
 
+<!-- Edit PIN: a safety lock against accidental changes (not a secret: the code is public) -->
+<div class="overlay" id="modal-pin">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-hdr"><h3>PIN to save changes</h3><button class="modal-close" aria-label="Close" onclick="pinAnswer(false)">&times;</button></div>
+    <div class="modal-body"><div class="fg"><label for="edit-pin">PIN</label><input type="password" id="edit-pin" autocomplete="off" onkeydown="if(event.key==='Enter')pinAnswer(true)"></div></div>
+    <div class="modal-ftr"><div style="flex:1"></div>
+      <button class="btn btn-secondary" onclick="pinAnswer(false)">Cancel</button>
+      <button class="btn btn-primary" onclick="pinAnswer(true)">OK</button></div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -316,7 +334,9 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 requireAuth();
 
 /* ───────── helpers ───────── */
-const BANKS=['Bankinter','Santander','Wise'];
+const BANKS=['BKT EUR','BKT USD','BSAN','WISE'];   // Bankinter EUR, Bankinter USD, Banco Santander, Wise
+const TBL={emesa:'factures_emeses',rebuda:'factures_rebudes',tribut:'tributs'};
+function noBank(m){ return !BANKS.includes(m.banc); }
 const FOLDERS={proforma:'1. Proforma Invoices',emesa:'2. Issued Invoices',rebuda:'3. Received Invoices',nomina:'4. Payroll',tribut:'5. Taxes',mov:'6. Bank Statements'};
 const LOCK_SVG='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
 function esc(s){ return s==null?'':String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -333,7 +353,7 @@ function notesBadge(n){ return n?` <span class="badge badge-notes" title="${esc(
 
 /* ───────── state ───────── */
 const S={E:[],R:[],T:[],M:[],N:null,NIDS:[]};
-let curView='dashboard', curBank='Bankinter', trOrg='', curReport=null;
+let curView='dashboard', curBank='BKT EUR', trOrg='', curReport=null;
 function getPin(){ return sessionStorage.getItem('pt_pin'); }
 
 async function loadAll(){
@@ -404,7 +424,7 @@ function initFilters(){
 }
 
 function renderAll(){
-  const nb=S.M.filter(m=>!m.banc).length;
+  const nb=S.M.filter(noBank).length;
   document.getElementById('nav-nobank').style.display=nb?'':'none';
   document.getElementById('nobank-cnt').textContent=nb||'';
   renderDashboard(); renderProformes(); renderInv('emesa'); renderInv('rebuda'); renderPayroll(); renderTaxes(); renderBank();
@@ -433,10 +453,10 @@ function pendingTable(kind){
       <td class="num">${r.id}</td><td>${esc(kind==='emesa'?r.client:r.proveidor)}${notesBadge(r.notes)}</td>
       <td>${f.hasPro?chip('ok','✓ '+esc(fmtDate(r.data_proforma)||r.num_proforma||'')):'<span class="na">— not needed</span>'}</td>
       <td>${f.hasInv?chip('ok','✓ '+esc(r.num_factura||fmtDate(r.data_factura))):chip('miss','missing')}</td>
-      <td>${payCell(kind,r,f)}</td><td class="miss-txt">${missingText(kind,f)}</td></tr>`).join('')
-    :`<tr><td colspan="6" class="empty">Nothing pending.</td></tr>`;
+      <td>${payCell(kind,r,f)}</td><td class="miss-txt">${missingText(kind,f)}</td>${acts(kind,r.id)}</tr>`).join('')
+    :`<tr><td colspan="7" class="empty">Nothing pending.</td></tr>`;
   return `<div class="card"><div class="card-h">${kind==='emesa'?'Issued invoices':'Received invoices'} <span class="n">${rows.length}</span></div><div class="tbl-wrap"><table class="main-tbl">
-    <thead><tr><th style="width:7%">No.</th><th style="width:23%">${who}</th><th style="width:17%">Proforma</th><th style="width:17%">Invoice</th><th style="width:20%">${payH}</th><th style="width:16%">Missing</th></tr></thead>
+    <thead><tr><th style="width:7%">No.</th><th style="width:23%">${who}</th><th style="width:17%">Proforma</th><th style="width:17%">Invoice</th><th style="width:20%">${payH}</th><th style="width:16%">Missing</th><th></th></tr></thead>
     <tbody>${body}</tbody></table></div></div>`;
 }
 function renderDashboard(){
@@ -447,11 +467,11 @@ function renderDashboard(){
     statTile('Bank movements without record',unk.length,unk.length>0);
   const unkBody=unk.length?unk.map(m=>`<tr><td>${esc(m.banc||'—')}</td><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}</td>
       <td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td>
-      <td style="text-align:right"><button class="btn btn-secondary btn-sm" onclick="openMovement(${m.id},true)">Link to record</button></td></tr>`).join('')
-    :`<tr><td colspan="5" class="empty">Every bank movement has a record.</td></tr>`;
+      <td style="text-align:right"><button class="btn btn-secondary btn-sm" onclick="openMovement(${m.id},true)">Link to record</button></td>${acts('mov',m.id)}</tr>`).join('')
+    :`<tr><td colspan="6" class="empty">Every bank movement has a record.</td></tr>`;
   document.getElementById('dash-body').innerHTML=pendingTable('emesa')+pendingTable('rebuda')+
     `<div class="card"><div class="card-h">Bank movements without a record <span class="n">${unk.length}</span></div><div class="tbl-wrap"><table class="main-tbl">
-     <thead><tr><th>Bank</th><th>Date</th><th>Description</th><th class="amt">Amount</th><th></th></tr></thead><tbody>${unkBody}</tbody></table></div></div>`;
+     <thead><tr><th>Bank</th><th>Date</th><th>Description</th><th class="amt">Amount</th><th></th><th></th></tr></thead><tbody>${unkBody}</tbody></table></div></div>`;
 }
 
 /* ───────── modules ───────── */
@@ -462,9 +482,9 @@ function proformaRows(){
 }
 function renderProformes(){
   const rows=proformaRows();
-  document.getElementById('tbl-proformes').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>Direction</th><th>Customer / supplier</th><th>Proforma no.</th><th>Date</th><th class="amt">Amount</th><th>Invoice</th></tr></thead><tbody>${
-    rows.length?rows.map(({r,kind,dir,name})=>`<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${dir}</td><td>${esc(name)}${notesBadge(r.notes)}</td><td>${esc(r.num_proforma||'')}</td><td>${fmtDate(r.data_proforma)}</td><td class="amt">${eur(num(r.import_proforma),r.divisa)}</td><td>${finInfo(r).hasInv?chip('ok','✓ '+esc(r.num_factura||fmtDate(r.data_factura))):chip('miss','missing')}</td></tr>`).join('')
-    :'<tr><td colspan="7" class="empty">No proformas yet.</td></tr>'}</tbody></table>`;
+  document.getElementById('tbl-proformes').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>Direction</th><th>Customer / supplier</th><th>Proforma no.</th><th>Date</th><th class="amt">Amount</th><th>Invoice</th><th></th></tr></thead><tbody>${
+    rows.length?rows.map(({r,kind,dir,name})=>`<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${dir}</td><td>${esc(name)}${notesBadge(r.notes)}</td><td>${esc(r.num_proforma||'')}</td><td>${fmtDate(r.data_proforma)}</td><td class="amt">${eur(num(r.import_proforma),r.divisa)}</td><td>${finInfo(r).hasInv?chip('ok','✓ '+esc(r.num_factura||fmtDate(r.data_factura))):chip('miss','missing')}</td>${acts(kind,r.id)}</tr>`).join('')
+    :'<tr><td colspan="8" class="empty">No proformas yet.</td></tr>'}</tbody></table>`;
 }
 function invRows(kind){
   const [from,to]=filterVals(kind==='emesa'?'em':'rb');
@@ -477,9 +497,9 @@ function renderInv(kind){
   document.getElementById(isE?'stats-emeses':'stats-rebudes').innerHTML=
     statTile('Records',rows.length)+statTile(isE?'Invoiced':'Invoiced to us',eur(total))+statTile(isE?'Collected':'Paid',eur(paid))+
     statTile('Pending records',infos.filter(f=>!f.complete).length,infos.some(f=>!f.complete));
-  document.getElementById(isE?'tbl-emeses':'tbl-rebudes').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>${isE?'Customer':'Supplier'}</th><th>Description</th><th>Proforma</th><th>Invoice no.</th><th>Invoice date</th><th class="amt">Amount</th><th>${isE?'Collected':'Paid'}</th><th>Status</th></tr></thead><tbody>${
-    rows.length?rows.map((r,i)=>{ const f=infos[i]; return `<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${esc(isE?r.client:r.proveidor)}${notesBadge(r.notes)}</td><td>${esc(r.descripcio||'')}</td><td>${f.hasPro?esc(r.num_proforma||'✓'):'<span class="na">—</span>'}</td><td>${f.hasInv?esc(r.num_factura||'✓'):chip('miss','missing')}</td><td>${fmtDate(r.data_factura)}</td><td class="amt">${eur(f.due,r.divisa)}</td><td>${payCell(kind,r,f)}</td><td>${f.complete?'<span class="badge bg">Complete</span>':'<span class="badge bw">Pending</span>'}</td></tr>`; }).join('')
-    :'<tr><td colspan="9" class="empty">No records yet.</td></tr>'}</tbody></table>`;
+  document.getElementById(isE?'tbl-emeses':'tbl-rebudes').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>${isE?'Customer':'Supplier'}</th><th>Description</th><th>Proforma</th><th>Invoice no.</th><th>Invoice date</th><th class="amt">Amount</th><th>${isE?'Collected':'Paid'}</th><th>Status</th><th></th></tr></thead><tbody>${
+    rows.length?rows.map((r,i)=>{ const f=infos[i]; return `<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${esc(isE?r.client:r.proveidor)}${notesBadge(r.notes)}</td><td>${esc(r.descripcio||'')}</td><td>${f.hasPro?esc(r.num_proforma||'✓'):'<span class="na">—</span>'}</td><td>${f.hasInv?esc(r.num_factura||'✓'):chip('miss','missing')}</td><td>${fmtDate(r.data_factura)}</td><td class="amt">${eur(f.due,r.divisa)}</td><td>${payCell(kind,r,f)}</td><td>${f.complete?'<span class="badge bg">Complete</span>':'<span class="badge bw">Pending</span>'}</td>${acts(kind,r.id)}</tr>`; }).join('')
+    :'<tr><td colspan="10" class="empty">No records yet.</td></tr>'}</tbody></table>`;
 }
 
 function renderPayroll(){
@@ -494,9 +514,9 @@ function renderPayroll(){
   }
   act.innerHTML=`<button class="btn btn-secondary btn-sm" onclick="exportView('nomines')">Excel</button> <button class="btn btn-secondary btn-sm" onclick="lockPayroll()">Lock</button> <button class="btn btn-primary btn-sm" onclick="openNew('nomina')">+ New</button>`;
   const rows=S.N.slice().sort((a,b)=>b.id-a.id);
-  body.innerHTML=`<div class="view-sub">Every payroll movement, paid or pending.</div><div class="card"><div class="tbl-wrap"><table class="main-tbl"><thead><tr><th>No.</th><th>Worker</th><th>Period</th><th class="amt">Gross</th><th class="amt">Net</th><th>Payment</th></tr></thead><tbody>${
-    rows.length?rows.map(n=>`<tr class="click${n.notes?' has-notes':''}" onclick="openEdit('nomina',${n.id})"><td class="num">${n.id}</td><td>${esc(n.treballador)}${notesBadge(n.notes)}</td><td>${esc(n.periode||'')}</td><td class="amt">${eur(num(n.import_brut))}</td><td class="amt">${eur(num(n.import_net))}</td><td>${simplePay(n.id).html}</td></tr>`).join('')
-    :'<tr><td colspan="6" class="empty">No payroll records yet.</td></tr>'}</tbody></table></div></div>`;
+  body.innerHTML=`<div class="view-sub">Every payroll movement, paid or pending.</div><div class="card"><div class="tbl-wrap"><table class="main-tbl"><thead><tr><th>No.</th><th>Worker</th><th>Period</th><th class="amt">Gross</th><th class="amt">Net</th><th>Payment</th><th></th></tr></thead><tbody>${
+    rows.length?rows.map(n=>`<tr class="click${n.notes?' has-notes':''}" onclick="openEdit('nomina',${n.id})"><td class="num">${n.id}</td><td>${esc(n.treballador)}${notesBadge(n.notes)}</td><td>${esc(n.periode||'')}</td><td class="amt">${eur(num(n.import_brut))}</td><td class="amt">${eur(num(n.import_net))}</td><td>${simplePay(n.id).html}</td>${acts('nomina',n.id)}</tr>`).join('')
+    :'<tr><td colspan="7" class="empty">No payroll records yet.</td></tr>'}</tbody></table></div></div>`;
 }
 async function unlockPayroll(){
   const pin=document.getElementById('pin-in').value.trim();
@@ -516,14 +536,14 @@ function renderTaxes(){
   const rows=taxRows(trOrg);
   const total=rows.reduce((s,t)=>s+(num(t.import)||0),0), pend=rows.filter(t=>!simplePay(t.id).done);
   document.getElementById('stats-tributs').innerHTML=statTile('Records',rows.length)+statTile('Total',eur(total))+statTile('Without payment',pend.length,pend.length>0);
-  document.getElementById('tbl-tributs').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>Organisme</th><th>Concept</th><th>Period</th><th class="amt">Amount</th><th>Payment</th></tr></thead><tbody>${
-    rows.length?rows.map(t=>`<tr class="click${t.notes?' has-notes':''}" onclick="openEdit('tribut',${t.id})"><td class="num">${t.id}</td><td><span class="badge ${t.organisme==='TGSS'?'badge-org-tgss':'badge-org-hisenda'}">${esc(t.organisme||'Hisenda')}</span></td><td>${esc(t.concepte)}${notesBadge(t.notes)}</td><td>${esc(t.periode||'')}</td><td class="amt">${eur(num(t.import))}</td><td>${simplePay(t.id).html}</td></tr>`).join('')
-    :'<tr><td colspan="6" class="empty">No tax records yet.</td></tr>'}</tbody></table>`;
+  document.getElementById('tbl-tributs').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>Organisme</th><th>Concept</th><th>Period</th><th class="amt">Amount</th><th>Payment</th><th></th></tr></thead><tbody>${
+    rows.length?rows.map(t=>`<tr class="click${t.notes?' has-notes':''}" onclick="openEdit('tribut',${t.id})"><td class="num">${t.id}</td><td><span class="badge ${t.organisme==='TGSS'?'badge-org-tgss':'badge-org-hisenda'}">${esc(t.organisme||'Hisenda')}</span></td><td>${esc(t.concepte)}${notesBadge(t.notes)}</td><td>${esc(t.periode||'')}</td><td class="amt">${eur(num(t.import))}</td><td>${simplePay(t.id).html}</td>${acts('tribut',t.id)}</tr>`).join('')
+    :'<tr><td colspan="7" class="empty">No tax records yet.</td></tr>'}</tbody></table>`;
 }
 
 function bankRows(bank){
   const [from,to]=filterVals('bk');
-  return S.M.filter(m=>(bank==='__none'?!m.banc:m.banc===bank)&&inRange(m.data,from,to));
+  return S.M.filter(m=>(bank==='__none'?noBank(m):m.banc===bank)&&inRange(m.data,from,to));
 }
 function movWhat(m){
   if(m.registre_id==null) return '<span class="miss-txt">Not identified yet</span>';
@@ -534,11 +554,66 @@ function movWhat(m){
 function renderBank(){
   document.getElementById('bank-title').textContent=curBank==='__none'?'Movements without a bank':curBank+' — movements';
   const rows=bankRows(curBank);
+  document.getElementById('bank-bulk').innerHTML=curBank==='__none'&&rows.length?`<div class="card" style="padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Assign a bank to all ${rows.length} movements below</b><select id="bulk-bank" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select><button class="btn btn-primary btn-sm" onclick="bulkAssign()">Assign</button></div>`:'';
   const inn=rows.filter(m=>Number(m.import)>0).reduce((s,m)=>s+Number(m.import),0), out=rows.filter(m=>Number(m.import)<0).reduce((s,m)=>s+Number(m.import),0);
   document.getElementById('stats-bank').innerHTML=statTile('Movements',rows.length)+statTile('Money in',eur(inn))+statTile('Money out',eur(out))+statTile('Without record',rows.filter(m=>m.registre_id==null).length,rows.some(m=>m.registre_id==null));
-  document.getElementById('tbl-bank').innerHTML=`<table class="main-tbl"><thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Record</th><th>What it is</th><th>Document</th></tr></thead><tbody>${
-    rows.length?rows.map(m=>`<tr class="click${m.notes?' has-notes':''}" onclick="openMovement(${m.id})"><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}${notesBadge(m.notes)}</td><td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td><td>${m.registre_id!=null?chip('rec',m.registre_id):chip('miss','none')}</td><td>${movWhat(m)}</td><td class="na">${esc(m.document||'')}</td></tr>`).join('')
-    :'<tr><td colspan="6" class="empty">No movements yet.</td></tr>'}</tbody></table>`;
+  document.getElementById('tbl-bank').innerHTML=`<table class="main-tbl"><thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Record</th><th>What it is</th><th>Document</th><th></th></tr></thead><tbody>${
+    rows.length?rows.map(m=>`<tr class="click${m.notes?' has-notes':''}" onclick="openMovement(${m.id})"><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}${notesBadge(m.notes)}</td><td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}</td><td>${m.registre_id!=null?chip('rec',m.registre_id):chip('miss','none')}</td><td>${movWhat(m)}</td><td class="na">${esc(m.document||'')}</td>${acts('mov',m.id)}</tr>`).join('')
+    :'<tr><td colspan="7" class="empty">No movements yet.</td></tr>'}</tbody></table>`;
+}
+
+async function bulkAssign(){
+  const banc=document.getElementById('bulk-bank').value, rows=bankRows('__none');
+  if(!confirm(`Set ${banc} on ${rows.length} movements?`)) return;
+  if(!(await askEditPin())) return;
+  try{
+    for(let i=0;i<rows.length;i+=6) await Promise.all(rows.slice(i,i+6).map(m=>sbPatch('moviments_banc',m.id,{banc,divisa:banc==='BKT USD'?'USD':'EUR',notes:m.notes})));
+    toast(`${rows.length} movements set to ${banc}`,'ok'); await loadAll(); switchTab('bank',banc);
+  }catch(e){ toast('Error: '+e.message,'err'); await loadAll(); }
+}
+
+/* ───────── edit PIN ───────── */
+const EDIT_PIN='1234';
+let pinResolve=null;
+function askEditPin(){
+  return new Promise(res=>{ pinResolve=res; const i=document.getElementById('edit-pin'); i.value=''; document.getElementById('modal-pin').classList.add('open'); setTimeout(()=>i.focus(),50); });
+}
+function pinAnswer(ok){
+  const v=document.getElementById('edit-pin').value;
+  closeModal('modal-pin');
+  if(!pinResolve) return; const r=pinResolve; pinResolve=null;
+  if(!ok) return r(false);
+  if(v!==EDIT_PIN){ toast('Wrong PIN — nothing saved','err'); return r(false); }
+  r(true);
+}
+
+/* ───────── row actions (edit · duplicate · delete) ───────── */
+const ICON={
+  edit:'<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>',
+  dup:'<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+  del:'<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>'};
+function acts(kind,id){
+  const b=(a,t)=>`<button type="button" title="${t}" aria-label="${t} ${id}" onclick="event.stopPropagation();row${a}('${kind}',${id})">${ICON[a.toLowerCase()]}</button>`;
+  return `<td class="acts"><div>${b('Edit','Edit')}${b('Dup','Duplicate')}${b('Del','Delete')}</div></td>`;
+}
+function rowEdit(kind,id){ if(kind==='mov') openMovement(id); else openEdit(kind,id); }
+function strip(r){ const c={...r}; delete c.id; delete c.created_at; return c; }
+async function rowDup(kind,id){
+  try{
+    if(kind==='mov'){ const [n]=await sbPost('moviments_banc',strip(S.M.find(x=>x.id===id))); await loadAll(); toast('Movement duplicated','ok'); openMovement(n.id); return; }
+    if(kind==='nomina'){ if(!(await requirePin())) return; const n=await sbRpc('payroll_save',{p_pin:getPin(),p_id:null,p_data:strip(S.N.find(x=>x.id===id))}); await loadAll(); toast('Duplicated — new record '+n.id,'ok'); openEdit('nomina',n.id); return; }
+    const [n]=await sbPost(TBL[kind],strip(recInfo(id).row)); await loadAll(); toast('Duplicated — new record '+n.id,'ok'); openEdit(kind,n.id);
+  }catch(e){ toast('Error: '+e.message,'err'); }
+}
+async function rowDel(kind,id){
+  if(kind==='mov'){
+    if(!confirm('Delete this bank movement?')) return;
+    if(!(await askEditPin())) return;
+    try{ await sbDel('moviments_banc',id); toast('Deleted','ok'); await loadAll(); }catch(e){ toast('Error: '+e.message,'err'); }
+    return;
+  }
+  if(kind==='nomina'&&!(await requirePin())) return;
+  ED={kind,id}; deleteRecord();
 }
 
 /* ───────── forms ───────── */
@@ -600,7 +675,7 @@ async function openNew(kind,opts={}){
   document.getElementById('nw-title').textContent=NW.editMov?'Bank movement':NW_TITLES[kind];
   document.getElementById('nw-file').value='';
   document.getElementById('nw-del').style.display=NW.editMov?'':'none';
-  const vals=NW.editMov?{...NW.editMov}:(kind==='mov'?{banc:BANKS.includes(curBank)?curBank:'Bankinter'}:null);
+  const vals=NW.editMov?{...NW.editMov}:(kind==='mov'?{banc:BANKS.includes(curBank)?curBank:'BKT EUR'}:null);
   buildForm(document.getElementById('nw-fields'),'new_'+kind,vals,'nf-');
   if(NW.editMov){ NW.mode=NW.editMov.registre_id!=null||opts.forceLinked?'linked':'none'; NW.linkId=NW.editMov.registre_id; }
   renderMode();
@@ -685,6 +760,7 @@ async function saveNew(){
     let id=null, nameForFile='';
     if(k==='mov'){
       if(missing) throw new Error(missing+' is required');
+      if(NW.editMov&&!(await askEditPin())) return;
       data.document=NW.fileName||(NW.editMov?NW.editMov.document:null);
       if(NW.mode==='linked'){
         if(NW.linkId==null) throw new Error('Choose the record number');
@@ -698,6 +774,7 @@ async function saveNew(){
         data.registre_id=created.id;
       } else data.registre_id=null;
       if(data.import!=null) data.import=Number(data.import);
+      data.divisa=data.banc==='BKT USD'?'USD':'EUR';
       if(NW.editMov) await sbPatch('moviments_banc',NW.editMov.id,data); else await sbPost('moviments_banc',data);
       id=data.registre_id; nameForFile=recInfo(id)?.name||''; 
       closeModal('modal-new'); await loadAll();
@@ -744,6 +821,7 @@ async function saveNew(){
 }
 async function deleteMovement(){
   if(!NW.editMov||!confirm('Delete this bank movement?')) return;
+  if(!(await askEditPin())) return;
   try{ await sbDel('moviments_banc',NW.editMov.id); closeModal('modal-new'); toast('Deleted','ok'); await loadAll(); }
   catch(e){ toast('Error: '+e.message,'err'); }
 }
@@ -764,6 +842,7 @@ function addPaymentFromEdit(){ const id=ED.id; closeModal('modal-edit'); openNew
 async function saveEdit(){
   const {data,missing}=readForm('edit_'+ED.kind,'ef-');
   if(missing){ toast(missing+' is required','err'); return; }
+  if(!(await askEditPin())) return;
   try{
     if(ED.kind==='nomina') await sbRpc('payroll_save',{p_pin:getPin(),p_id:ED.id,p_data:data});
     else {
@@ -776,6 +855,7 @@ async function saveEdit(){
 async function deleteRecord(){
   if(movsFor(ED.id).length){ toast('This record has bank movements. Unlink or delete them first.','err'); return; }
   if(!confirm(`Delete record ${ED.id}? Its number will not be reused.`)) return;
+  if(!(await askEditPin())) return;
   try{
     if(ED.kind==='nomina') await sbRpc('payroll_delete',{p_pin:getPin(),p_id:ED.id});
     else await sbDel({emesa:'factures_emeses',rebuda:'factures_rebudes',tribut:'tributs'}[ED.kind],ED.id);
