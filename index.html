@@ -362,7 +362,7 @@ function statTile(label,value,warn){ return `<div class="stat${warn?' warn':''}"
 function notesBadge(n){ return n?`<span class="note-ic" title="${esc(n)}" aria-label="Has notes"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13h8M8 17h5"></path></svg></span>`:''; }
 
 /* ───────── state ───────── */
-const S={E:[],R:[],T:[],M:[],N:null,NIDS:[]};
+const S={E:[],R:[],T:[],O:[],M:[],N:null,NIDS:[]};
 let curView='dashboard', curBank='BKT EUR', trOrg='', curReport=null;
 const qOf=d=>{ const y=d.getFullYear(), q=Math.floor(d.getMonth()/3); return [y,q]; };
 function qRange(y,q){ const m=q*3, end=new Date(y,m+3,0); const p=n=>String(n).padStart(2,'0'); return [`${y}-${p(m+1)}-01`,`${y}-${p(m+3)}-${p(end.getDate())}`]; }
@@ -372,18 +372,19 @@ function getPin(){ return sessionStorage.getItem('pt_pin'); }
 async function loadAll(){
   const errs=[];
   const safe=p=>p.catch(e=>{ errs.push(e.message); return []; });
-  const [E,R,T,M,NI]=await Promise.all([
+  const [E,R,T,M,NI,O]=await Promise.all([
     safe(sbGet('factures_emeses','select=*&order=id.asc')),
     safe(sbGet('factures_rebudes','select=*&order=id.asc')),
     safe(sbGet('tributs','select=*&order=id.asc')),
     safe(sbGet('moviments_banc','select=*&order=data.desc.nullslast,id.desc')),
     safe(sbGet('nomines_ids','select=id')),
+    sbGet('altres_registres','select=*&order=id.asc').catch(()=>[]),
   ]);
   // The one-off migration left a reminder note on each copied movement; the
   // "Bank not set" list already shows them, so treat it as no note (it is
   // cleared in the database the next time the movement is saved).
   M.forEach(m=>{ if(m.notes==='Copied from the old record — set the bank') m.notes=null; });
-  Object.assign(S,{E,R,T,M,NIDS:NI.map(x=>x.id)});
+  Object.assign(S,{E,R,T,O,M,NIDS:NI.map(x=>x.id)});
   if(getPin()){
     try{ S.N=await sbRpc('payroll_list',{p_pin:getPin()}); }
     catch(e){ sessionStorage.removeItem('pt_pin'); S.N=null; }
@@ -409,6 +410,7 @@ function recInfo(id){
   let r=S.E.find(x=>x.id===id); if(r) return {kind:'emesa',type:'Issued invoice',name:r.client,row:r};
   r=S.R.find(x=>x.id===id); if(r) return {kind:'rebuda',type:'Received invoice',name:r.proveidor,row:r};
   r=S.T.find(x=>x.id===id); if(r) return {kind:'tribut',type:'Tax',name:(r.organisme||'Hisenda')+' · '+r.concepte,row:r};
+  r=S.O.find(x=>x.id===id); if(r) return {kind:'altre',type:r.tipus||'Other',name:r.concepte||'',row:r};
   if(S.N){ r=S.N.find(x=>x.id===id); if(r) return {kind:'nomina',type:'Payroll',name:r.treballador+(r.periode?' · '+r.periode:''),row:r}; }
   if(S.NIDS.includes(id)) return {kind:'nomina',type:'Payroll',name:'(locked)',row:null};
   return null;
@@ -723,7 +725,8 @@ function candidates(){
   if(k==='rebuda') addInv(S.R,'rebuda',false,true);
   if(k==='tribut'||k==='mov') S.T.forEach(t=>{ const p=simplePay(t.id).done; if(k==='mov'&&p) return; out.push({id:t.id,name:t.organisme+' '+t.concepte,text:t.periode||'',amt:num(t.import),pending:!p,line:`Tax · ${eur(num(t.import))} · ${p?'paid':'no payment yet'}`}); });
   if((k==='nomina'||k==='mov')&&S.N) S.N.forEach(n=>{ const p=simplePay(n.id).done; if(k==='mov'&&p) return; out.push({id:n.id,name:n.treballador,text:n.periode||'',amt:num(n.import_net),pending:!p,line:`Payroll · ${n.periode||''} · ${eur(num(n.import_net))}`}); });
-  if(k==='mov'){ addInv(S.E,'emesa',true); addInv(S.R,'rebuda',true); }
+  if(k==='mov'){ addInv(S.E,'emesa',true); addInv(S.R,'rebuda',true);
+    S.O.forEach(o=>out.push({id:o.id,name:o.concepte||'',text:o.tipus||'',amt:null,pending:false,line:`${o.tipus||'Other'} · ${movsFor(o.id).length} movement(s)`})); }
   return out;
 }
 function tokens(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=3); }
@@ -908,7 +911,7 @@ function buildReport(key){
   if(key.startsWith('bank:')){ const b=key.slice(5); return {title:b+' movements',sections:[sec('',MOVC,movRowsFor(S.M.filter(m=>m.banc===b)))]}; }
   if(key==='records'){
     const all=[...S.E.map(r=>({id:r.id,type:'Issued invoice',name:r.client,f:finInfo(r)})),...S.R.map(r=>({id:r.id,type:'Received invoice',name:r.proveidor,f:finInfo(r)})),
-      ...S.T.map(t=>({id:t.id,type:'Tax',name:t.organisme+' · '+t.concepte})),...S.NIDS.map(id=>({id,type:'Payroll',name:(recInfo(id)||{}).name||''}))].sort((a,b)=>a.id-b.id);
+      ...S.T.map(t=>({id:t.id,type:'Tax',name:t.organisme+' · '+t.concepte})),...S.O.map(o=>({id:o.id,type:o.tipus||'Other',name:o.concepte||''})),...S.NIDS.map(id=>({id,type:'Payroll',name:(recInfo(id)||{}).name||''}))].sort((a,b)=>a.id-b.id);
     return {title:'All records by number',sections:[sec('',['No.','Type','Name','Proforma','Invoice','Banks','Status'],all.map(x=>{
       const banks=[...new Set(movsFor(x.id).map(m=>m.banc||'?'))].join(', ');
       const st=x.f?(x.f.complete?'Complete':'Pending'):(paysFor(x.id).length?'Paid':'Pending');
