@@ -483,7 +483,7 @@ function renderPayroll(){
   if(!S.N){
     act.innerHTML='';
     body.innerHTML=`<div class="pin-box"><div style="color:var(--blue)">${LOCK_SVG}</div><h3>Payroll is protected</h3><p>Enter the PIN to add payroll records or open payroll lists.</p>
-      <input type="password" id="pin-in" inputmode="numeric" autocomplete="off" aria-label="PIN" onkeydown="if(event.key==='Enter')unlockPayroll()">
+      <input type="password" id="pin-in" autocomplete="off" aria-label="PIN" onkeydown="if(event.key==='Enter')unlockPayroll()">
       <button class="btn btn-primary" style="justify-content:center;min-height:42px" onclick="unlockPayroll()">Open payroll</button>
       <p>Stays open until you lock it or close the browser.</p></div>`;
     return;
