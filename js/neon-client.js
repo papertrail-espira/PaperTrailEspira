@@ -72,7 +72,7 @@ async function authChangePassword(currentPassword, newPassword){
   if(!r.ok){
     const m = data.message || '';
     if(/invalid password|incorrect/i.test(m)) throw new Error('The current password is wrong.');
-    if(/too short/i.test(m)) throw new Error('The new password is too short (at least 8 characters).');
+    if(/too short/i.test(m)) throw new Error('The new password is too short for the sign-in service.');
     if(r.status===401) throw new Error('Session expired: sign out, sign in again and retry.');
     throw new Error(m || 'Could not change the password.');
   }

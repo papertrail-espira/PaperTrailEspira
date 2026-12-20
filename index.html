@@ -370,7 +370,7 @@ function openPwd(){
 async function savePwd(){
   const cur=document.getElementById('pwd-cur').value, nw=document.getElementById('pwd-new').value, nw2=document.getElementById('pwd-new2').value;
   if(!cur||!nw){ toast('Fill in all the boxes','err'); return; }
-  if(nw.length<8){ toast('The new password needs at least 8 characters','err'); return; }
+  if(nw.length<6){ toast('The new password needs at least 6 characters','err'); return; }
   if(nw!==nw2){ toast('The two new passwords are not the same','err'); return; }
   const btn=document.getElementById('pwd-btn'); btn.disabled=true;
   try{ await authChangePassword(cur,nw); closeModal('modal-pwd'); toast('Password changed','ok'); }
