@@ -47,6 +47,12 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 .view-hdr{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
 .view-hdr h2{font-size:17px;font-weight:600;color:var(--blue);flex:1}
 .view-sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.help{max-width:900px}
+.help-b{padding:12px 18px 14px;font-size:13.5px;line-height:1.6;color:var(--text)}
+.help-b p{margin:0 0 8px}.help-b p:last-child{margin-bottom:0}
+.help-b ol,.help-b ul{margin:0 0 8px;padding-left:22px}.help-b li{margin-bottom:4px}
+.help-b code{background:var(--accent-soft);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.help-b table{margin:4px 0 10px}
 .filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .filter-bar label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .filter-bar input[type=date]{padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;background:#fff;color:var(--text)}
@@ -160,6 +166,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <div class="nav-item" data-view="bank" data-bank="__none" id="nav-nobank" style="display:none" onclick="switchTab('bank','__none')"><svg class="nav-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>Bank not set <span class="cnt" id="nobank-cnt"></span></div>
     <div class="nav-sec">Other</div>
     <div class="nav-item" data-view="lists" onclick="switchTab('lists')"><svg class="nav-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Lists</div>
+    <div class="nav-item" data-view="help" onclick="switchTab('help')"><svg class="nav-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg>Help</div>
   </div>
   <div id="sidebar-ftr">
     <a class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:10px;justify-content:center" href="https://drive.google.com/drive/folders/1hHQqQeQ0I9aRo5jPgNrRzAw9HXVxyzq8" target="_blank" rel="noopener">Documents folder</a>
@@ -263,6 +270,89 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
         <button data-rep="taxes:TGSS" onclick="showReport('taxes:TGSS')">TGSS only</button></div>
     </div>
     <div id="rep-out"></div>
+  </div>
+
+  <div class="view" id="view-help">
+    <div class="view-hdr"><h2>Help</h2></div>
+    <div class="view-sub">How to use PaperTrail, step by step.</div>
+    <div class="help">
+
+    <div class="card"><div class="card-h">1 · What PaperTrail is for</div><div class="help-b">
+      <p>PaperTrail is not accounting. It answers one question: <b>what is missing?</b> An invoice that never arrived, a payment that was never made or collected, or a bank movement without the document that proves it.</p>
+      <p>The <b>Dashboard</b> shows only what is pending. When everything of a record is in, it leaves the Dashboard.</p>
+    </div></div>
+
+    <div class="card"><div class="card-h">2 · The record number</div><div class="help-b">
+      <p>Every operation gets <b>one record number</b>, created by the app and never reused. The first document opens it (a proforma, an invoice, a payroll, a tax, a bank movement…). Everything that belongs to the same operation <b>shares that number</b>.</p>
+      <p>Example: record 63 → <code>63 - … Proforma.pdf</code>, <code>63 - … Invoice.pdf</code> and the bank movement 63. With the number you find every document in the Drive folder.</p>
+      <p>Each bank movement also needs a number, including transfers between Espira's own accounts, bank fees and interest.</p>
+    </div></div>
+
+    <div class="card"><div class="card-h">3 · Adding a new document — button “+ New”</div><div class="help-b">
+      <p>Go to the right screen (Proformas, Issued invoices, Received invoices, Payroll, Taxes or a bank) and click <b>+ New</b> (top right).</p>
+      <ol>
+        <li><b>Document:</b> choose the file on your computer. The app only reads its name; it does <b>not</b> upload it.</li>
+        <li><b>Record:</b>
+          <ul>
+            <li><b>New record</b> — this is the first document of a new operation: the app gives it a new number.</li>
+            <li><b>Linked</b> — it belongs to an operation that already exists: type its number, or pick one of the suggestions (the app proposes records with the same name or amount).</li>
+            <li>Bank movements also have <b>Not identified yet</b>, when you don't know yet what it is. It will show on the Dashboard until you link it.</li>
+          </ul></li>
+        <li><b>Details:</b> fill in date, amount, bank…, then <b>Save</b>.</li>
+        <li>The app tells you <b>the file name and the Drive folder</b>. Save the document in Drive with exactly that name (button to copy the name).</li>
+      </ol>
+    </div></div>
+
+    <div class="card"><div class="card-h">4 · Adding the document to something already in the app</div><div class="help-b">
+      <p>Use the <b>pencil</b> at the end of the row.</p>
+      <ul>
+        <li><b>Bank movement without a document</b> (shown as <span class="chip miss">missing</span>): open the bank, click the pencil on that movement, choose the file in step 1, <b>Save</b>, and save the file in Drive with the name the app gives you.</li>
+        <li><b>Invoice that arrives later</b> for a record that already exists: <b>+ New</b> in Issued or Received invoices → <b>Linked</b> → the record number.</li>
+      </ul>
+      <p>Changing or deleting something that is already saved asks for the <b>edit PIN</b>. It is there to avoid accidents.</p>
+    </div></div>
+
+    <div class="card"><div class="card-h">5 · Where the files go in Drive</div><div class="help-b">
+      <table class="main-tbl"><thead><tr><th>Document</th><th>Folder in PaperTrailEspira</th></tr></thead><tbody>
+        <tr><td>Proforma (issued or received)</td><td>1. Proforma Invoices</td></tr>
+        <tr><td>Issued invoice</td><td>2. Issued Invoices</td></tr>
+        <tr><td>Received invoice and its payment proof</td><td>3. Received Invoices</td></tr>
+        <tr><td>Payroll</td><td>4. Payroll</td></tr>
+        <tr><td>Taxes (Hisenda, TGSS)</td><td>5. Taxes</td></tr>
+        <tr><td>Bank documents with no invoice (transfers between own accounts, fees, interest)</td><td>6. Bank Statements / <i>bank</i></td></tr>
+      </tbody></table>
+      <p>The file name always starts with the record number: <code>100 - …pdf</code>. The button <b>Documents folder</b> (bottom left) opens Drive.</p>
+    </div></div>
+
+    <div class="card"><div class="card-h">6 · What counts as pending</div><div class="help-b">
+      <ul>
+        <li><b>Issued:</b> the invoice is missing, or the collection is missing or incomplete.</li>
+        <li><b>Received:</b> the invoice is missing, or the payment is missing or incomplete. A missing supplier proforma is fine.</li>
+        <li><b>Bank movement without a record:</b> we don't know yet what it is.</li>
+        <li><b>Bank movement without a document:</b> the bank extract or transfer proof is not filed.</li>
+      </ul>
+      <p>The full list is in <b>Lists → Pending documents</b>, which you can export to Excel.</p>
+    </div></div>
+
+    <div class="card"><div class="card-h">7 · Lists</div><div class="help-b">
+      <p><b>Lists</b> has the reports, each with an <b>Excel</b> button: pending documents, invoices for the gestoria (by quarter), movements of each bank, all records by number, payroll (PIN) and taxes.</p>
+    </div></div>
+
+    <div class="card"><div class="card-h">8 · One document or many?</div><div class="help-b">
+      <ul>
+        <li><b>One or a few documents:</b> do it yourself here, with <b>+ New</b> or the pencil.</li>
+        <li><b>Many documents at once</b> (a bank Excel, a folder from the gestoria…): give them to Claude. Claude prepares a file that you run once in the database (Neon SQL Editor), and files the documents in Drive.</li>
+      </ul>
+    </div></div>
+
+    <div class="card"><div class="card-h">9 · PINs</div><div class="help-b">
+      <ul>
+        <li><b>Payroll PIN:</b> to see or enter anything about payroll. It is checked by the database.</li>
+        <li><b>Edit PIN:</b> to change or delete what is already saved. Only to prevent mistakes.</li>
+      </ul>
+    </div></div>
+
+    </div>
   </div>
 
 </div>
@@ -765,7 +855,7 @@ function fileTarget(kind,id,name,extra){
   const label={proforma:'Proforma',emesa:'Invoice',rebuda:'Invoice',nomina:'Payroll',tribut:'Tax',mov:'Bank'}[kind];
   const clean=s=>String(s||'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
   const fname=[id,clean(name),clean(label+(extra?' '+extra:''))].filter(Boolean).join(' - ')+'.'+ext;
-  const folder=kind==='mov'?FOLDERS.mov+' / '+(extra||''):FOLDERS[kind];
+  const folder=kind==='mov'?FOLDERS.mov+' / '+String(extra||'').replace(/\s+\S*\d\S*$/,''):FOLDERS[kind];
   return {fname,folder};
 }
 let lastFileName='';
