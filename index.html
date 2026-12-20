@@ -346,6 +346,10 @@ async function loadAll(){
     safe(sbGet('moviments_banc','select=*&order=data.desc.nullslast,id.desc')),
     safe(sbGet('nomines_ids','select=id')),
   ]);
+  // The one-off migration left a reminder note on each copied movement; the
+  // "Bank not set" list already shows them, so treat it as no note (it is
+  // cleared in the database the next time the movement is saved).
+  M.forEach(m=>{ if(m.notes==='Copied from the old record — set the bank') m.notes=null; });
   Object.assign(S,{E,R,T,M,NIDS:NI.map(x=>x.id)});
   if(getPin()){
     try{ S.N=await sbRpc('payroll_list',{p_pin:getPin()}); }
