@@ -46,6 +46,13 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 .view{display:none}.view.on{display:block}
 .view-hdr{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
 .view-hdr h2{font-size:17px;font-weight:600;color:var(--blue);flex:1}
+.srch{position:relative;display:inline-flex;align-items:center}
+.srch svg{position:absolute;left:9px;color:var(--muted);pointer-events:none}
+.srch input{width:260px;padding:6px 26px 6px 30px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;font-family:inherit;background:#fff;color:var(--text)}
+.srch input:focus{outline:none;border-color:var(--blue)}
+.srch .x{position:absolute;right:6px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;display:none}
+.srch.has .x{display:block}
+.srch-none{padding:14px 16px;color:var(--muted);font-size:13px}
 .view-sub{color:var(--muted);font-size:13px;margin-bottom:14px}
 .help{max-width:900px}
 .help-b{padding:12px 18px 14px;font-size:13.5px;line-height:1.6;color:var(--text)}
@@ -285,6 +292,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <div class="card"><div class="card-h">2 · The record number</div><div class="help-b">
       <p>Every operation gets <b>one record number</b>, created by the app and never reused. The first document opens it (a proforma, an invoice, a payroll, a tax, a bank movement…). Everything that belongs to the same operation <b>shares that number</b>.</p>
       <p>Example: record 63 → <code>63 - … Proforma.pdf</code>, <code>63 - … Invoice.pdf</code> and the bank movement 63. With the number you find every document in the Drive folder.</p>
+      <p><b>Search</b>: every screen has a search box (magnifier) at the top. Type a record number (e.g. 86) to find that record, or any word: customer, supplier, invoice number, amount. Click × to clear it.</p>
       <p>Each bank movement also needs a number, including transfers between Espira's own accounts, bank fees and interest.</p>
       <p>When a transfer receipt shows bank fees that are already inside the amount on the statement (commission, exchange fee, NO SEPA…), type them in <b>Bank fees</b> and <b>Fees detail</b> of that movement. Do not create a separate line for them. Only tick <b>This whole line is a bank fee</b> when the fee is a line of its own on the statement.</p>
     </div></div>
@@ -549,6 +557,45 @@ function switchTab(view,bank){
   if(view==='bank') renderBank();
 }
 function filterVals(f){ const bar=document.querySelector(`.filter-bar[data-f="${f}"]`); if(!bar) return ['','']; return [bar.querySelector('.ff').value,bar.querySelector('.ft').value]; }
+/* ───────── search box in every module ───────── */
+// Filters the rows already on screen. A number alone (e.g. 86) finds that record number,
+// not amounts that happen to contain those digits.
+function rowMatches(tr,q){
+  const t=tr.textContent.toLowerCase();
+  if(/^\d+$/.test(q)){
+    if([...tr.cells].some(c=>c.textContent.trim()===q)) return true;
+    return new RegExp('(^|[^\\d.,])'+q+'([^\\d.,]|$)').test(t);
+  }
+  return q.split(/\s+/).every(w=>t.includes(w));
+}
+function applySearch(v){
+  const box=v.querySelector('.srch input'); if(!box) return;
+  const q=box.value.trim().toLowerCase();
+  box.parentNode.classList.toggle('has',!!q);
+  let shown=0, total=0;
+  v.querySelectorAll('tbody tr').forEach(tr=>{
+    if(tr.querySelector('td.empty')) return;
+    total++; const ok=!q||rowMatches(tr,q); tr.style.display=ok?'':'none'; if(ok) shown++;
+  });
+  let msg=v.querySelector('.srch-none');
+  if(q&&total&&!shown){ if(!msg){ msg=document.createElement('div'); msg.className='srch-none'; v.querySelector('.view-hdr').after(msg); } const txt='Nothing found for "'+box.value.trim()+'".'; if(msg.textContent!==txt) msg.textContent=txt; }
+  else if(msg) msg.remove();
+}
+function initSearch(){
+  document.querySelectorAll('.view').forEach(v=>{
+    if(v.id==='view-help') return;
+    const h=v.querySelector('.view-hdr'); if(!h) return;
+    const w=document.createElement('span'); w.className='srch';
+    w.innerHTML='<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg><input type="search" placeholder="Search by number, name, invoice no., amount…" aria-label="Search"><button class="x" type="button" title="Clear" aria-label="Clear search">×</button>';
+    h.querySelector('h2').after(w);
+    const box=w.querySelector('input');
+    box.addEventListener('input',()=>applySearch(v));
+    w.querySelector('.x').addEventListener('click',()=>{ box.value=''; applySearch(v); box.focus(); });
+    // re-apply after the module redraws its table
+    let busy=false;
+    new MutationObserver(()=>{ if(busy) return; busy=true; requestAnimationFrame(()=>{ applySearch(v); busy=false; }); }).observe(v,{childList:true,subtree:true});
+  });
+}
 function initFilters(){
   document.querySelectorAll('.filter-bar[data-f]').forEach(bar=>{
     bar.innerHTML=`<label>From</label><input type="date" class="ff"><label>To</label><input type="date" class="ft"><button class="btn btn-secondary btn-sm">Clear</button>`;
@@ -1105,6 +1152,7 @@ function exportEverything(){
 
 /* ───────── init ───────── */
 initFilters();
+initSearch();
 loadAll();
 </script>
 </body>
