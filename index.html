@@ -486,14 +486,38 @@ async function loadAll(){
 /* ───────── record logic ───────── */
 function movsFor(id){ return S.M.filter(m=>m.registre_id===id); }
 function paysFor(id){ return movsFor(id).filter(m=>!m.es_comissio); }
+// Foreign currency: a record's amounts are in row.divisa; row.tipus_canvi = "1 EUR = x row.divisa" on the invoice day.
+// A movement's import is in its account currency (m.divisa); m.import_divisa = the same amount in the invoice currency.
+const isEur=c=>!c||c==='EUR';
+function rateOf(row){ const r=Number(row.tipus_canvi); return r>0?r:null; }
+function inRecCur(m,row){                       // movement amount, in the record's currency
+  if((m.divisa||'EUR')===(row.divisa||'EUR')) return Math.abs(Number(m.import||0));
+  if(m.import_divisa!=null) return Math.abs(Number(m.import_divisa));
+  const r=rateOf(row);
+  if(isEur(m.divisa)&&r) return Math.abs(Number(m.import||0))*r;
+  return Math.abs(Number(m.import||0));
+}
+function inEur(m,row){                          // movement amount, in EUR
+  if(isEur(m.divisa)) return Math.abs(Number(m.import||0));
+  const r=rateOf(row); return r?Math.abs(Number(m.import||0))/r:null;
+}
 function finInfo(row){
   const hasPro=!!(row.num_proforma||row.data_proforma||row.import_proforma!=null);
   const hasInv=!!(row.num_factura||row.data_factura);
   const due=row.import_factura!=null?Number(row.import_factura):(row.import_proforma!=null?Number(row.import_proforma):null);
   const pays=paysFor(row.id);
-  const paid=pays.reduce((s,m)=>s+Math.abs(Number(m.import||0)),0);
+  const paid=pays.reduce((s,m)=>s+inRecCur(m,row),0);
   const fullyPaid=pays.length>0&&(due==null||paid>=due-0.005);
-  return {hasPro,hasInv,due,paid,n:pays.length,fullyPaid,complete:hasInv&&fullyPaid,rest:due!=null?Math.max(0,due-paid):null};
+  const r=rateOf(row), dueEur=due==null?null:isEur(row.divisa)?due:(r?due/r:null);
+  const paidEur=pays.reduce((s,m)=>s+(inEur(m,row)||0),0);
+  return {hasPro,hasInv,due,paid,dueEur,paidEur,n:pays.length,fullyPaid,complete:hasInv&&fullyPaid,rest:due!=null?Math.max(0,due-paid):null};
+}
+// Amount in its currency, plus its EUR value underneath when it is not in EUR.
+function amtCell(amount,row){
+  if(amount==null) return '—';
+  const r=rateOf(row);
+  if(isEur(row.divisa)) return eur(amount,'EUR');
+  return eur(amount,row.divisa)+(r?`<div class="na" style="font-size:11px">≈ ${eur(amount/r,'EUR')} · 1 € = ${r} ${esc(row.divisa)}</div>`:`<div class="na" style="font-size:11px">no exchange rate</div>`);
 }
 function recInfo(id){
   if(id==null) return null;
@@ -596,7 +620,7 @@ function proformaRows(){
 function renderProformes(){
   const rows=proformaRows();
   document.getElementById('tbl-proformes').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>Direction</th><th>Customer / supplier</th><th>Proforma no.</th><th>Date</th><th class="amt">Amount</th><th>Invoice</th><th></th></tr></thead><tbody>${
-    rows.length?rows.map(({r,kind,dir,name})=>`<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${dir}</td><td>${esc(name)}${notesBadge(r.notes)}</td><td>${esc(r.num_proforma||'')}</td><td>${fmtDate(r.data_proforma)}</td><td class="amt">${eur(num(r.import_proforma),r.divisa)}</td><td>${finInfo(r).hasInv?chip('ok','✓ '+esc(r.num_factura||fmtDate(r.data_factura))):chip('miss','missing')}</td>${acts(kind,r.id)}</tr>`).join('')
+    rows.length?rows.map(({r,kind,dir,name})=>`<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${dir}</td><td>${esc(name)}${notesBadge(r.notes)}</td><td>${esc(r.num_proforma||'')}</td><td>${fmtDate(r.data_proforma)}</td><td class="amt">${amtCell(num(r.import_proforma),r)}</td><td>${finInfo(r).hasInv?chip('ok','✓ '+esc(r.num_factura||fmtDate(r.data_factura))):chip('miss','missing')}</td>${acts(kind,r.id)}</tr>`).join('')
     :'<tr><td colspan="8" class="empty">No proformas yet.</td></tr>'}</tbody></table>`;
 }
 function invRows(kind){
@@ -606,12 +630,12 @@ function invRows(kind){
 function renderInv(kind){
   const rows=invRows(kind), isE=kind==='emesa';
   const infos=rows.map(r=>finInfo(r));
-  const total=infos.reduce((s,f)=>s+(f.due||0),0), paid=infos.reduce((s,f)=>s+f.paid,0);
+  const total=infos.reduce((s,f)=>s+(f.dueEur||0),0), paid=infos.reduce((s,f)=>s+f.paidEur,0);
   document.getElementById(isE?'stats-emeses':'stats-rebudes').innerHTML=
     statTile('Records',rows.length)+statTile(isE?'Invoiced':'Invoiced to us',eur(total))+statTile(isE?'Collected':'Paid',eur(paid))+
     statTile('Pending records',infos.filter(f=>!f.complete).length,infos.some(f=>!f.complete));
   document.getElementById(isE?'tbl-emeses':'tbl-rebudes').innerHTML=`<table class="main-tbl"><thead><tr><th>No.</th><th>${isE?'Customer':'Supplier'}</th><th>Description</th><th>Proforma</th><th>Invoice no.</th><th>Invoice date</th><th class="amt">Amount</th><th>${isE?'Collected':'Paid'}</th><th>Status</th><th></th></tr></thead><tbody>${
-    rows.length?rows.map((r,i)=>{ const f=infos[i]; return `<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${esc(isE?r.client:r.proveidor)}${notesBadge(r.notes)}</td><td>${esc(r.descripcio||'')}</td><td>${f.hasPro?esc(r.num_proforma||'✓'):'<span class="na">—</span>'}</td><td>${f.hasInv?esc(r.num_factura||'✓'):chip('miss','missing')}</td><td>${fmtDate(r.data_factura)}</td><td class="amt">${eur(f.due,r.divisa)}</td><td>${payCell(kind,r,f)}</td><td>${f.complete?'<span class="badge bg">Complete</span>':'<span class="badge bw">Pending</span>'}</td>${acts(kind,r.id)}</tr>`; }).join('')
+    rows.length?rows.map((r,i)=>{ const f=infos[i]; return `<tr class="click${r.notes?' has-notes':''}" onclick="openEdit('${kind}',${r.id})"><td class="num">${r.id}</td><td>${esc(isE?r.client:r.proveidor)}${notesBadge(r.notes)}</td><td>${esc(r.descripcio||'')}</td><td>${f.hasPro?esc(r.num_proforma||'✓'):'<span class="na">—</span>'}</td><td>${f.hasInv?esc(r.num_factura||'✓'):chip('miss','missing')}</td><td>${fmtDate(r.data_factura)}</td><td class="amt">${amtCell(f.due,r)}</td><td>${payCell(kind,r,f)}</td><td>${f.complete?'<span class="badge bg">Complete</span>':'<span class="badge bw">Pending</span>'}</td>${acts(kind,r.id)}</tr>`; }).join('')
     :'<tr><td colspan="10" class="empty">No records yet.</td></tr>'}</tbody></table>`;
 }
 
@@ -736,22 +760,24 @@ const F={
   data_proforma:{l:'Proforma date',t:'date'}, num_proforma:{l:'Proforma no.'}, import_proforma:{l:'Proforma amount',t:'number'},
   data_factura:{l:'Invoice date',t:'date'}, num_factura:{l:'Invoice no.'}, import_factura:{l:'Invoice amount',t:'number'},
   divisa:{l:'Currency',def:'EUR'},
+  tipus_canvi:{l:'Exchange rate of the invoice day (1 € = … in this currency; empty for EUR)',t:'number',step:'0.0001',full:1},
   data_declaracio:{l:'Declare in quarter from (empty = invoice date)',t:'date'},
   treballador:{l:'Worker',req:1}, periode:{l:'Period'}, import_brut:{l:'Gross',t:'number'}, import_net:{l:'Net',t:'number'},
   organisme:{l:'Organisme',t:'select',opts:['Hisenda','TGSS']}, concepte:{l:'Concept',req:1}, import:{l:'Amount',t:'number'},
   banc:{l:'Bank',t:'select',opts:BANKS}, data:{l:'Date',t:'date'}, mdesc:{l:'Description (as in the statement)',full:1,key:'descripcio'},
-  mimport:{l:'Amount (negative = money out)',t:'number',key:'import',req:1}, es_comissio:{l:'Bank fee (not counted as payment)',t:'check',full:1},
+  mimport:{l:'Amount (negative = money out)',t:'number',key:'import',req:1},
+  import_divisa:{l:'Same amount in the invoice currency, if different (e.g. USD)',t:'number'}, es_comissio:{l:'Bank fee (not counted as payment)',t:'check',full:1},
   notes:{l:'Notes',t:'textarea',full:1},
 };
 const FORMS={
-  new_proforma:['name','descripcio','data_proforma','num_proforma','import_proforma','divisa','notes'],
-  new_emesa:['client','descripcio','data_factura','num_factura','import_factura','divisa','notes'],
-  new_rebuda:['proveidor','descripcio','data_factura','num_factura','import_factura','divisa','data_declaracio','notes'],
+  new_proforma:['name','descripcio','data_proforma','num_proforma','import_proforma','divisa','tipus_canvi','notes'],
+  new_emesa:['client','descripcio','data_factura','num_factura','import_factura','divisa','tipus_canvi','notes'],
+  new_rebuda:['proveidor','descripcio','data_factura','num_factura','import_factura','divisa','tipus_canvi','data_declaracio','notes'],
   new_nomina:['treballador','periode','import_brut','import_net','notes'],
   new_tribut:['organisme','concepte','periode','import','notes'],
-  new_mov:['banc','data','mimport','mdesc','es_comissio','notes'],
-  edit_emesa:['client','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','notes'],
-  edit_rebuda:['proveidor','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','data_declaracio','notes'],
+  new_mov:['banc','data','mimport','import_divisa','mdesc','es_comissio','notes'],
+  edit_emesa:['client','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','tipus_canvi','notes'],
+  edit_rebuda:['proveidor','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','tipus_canvi','data_declaracio','notes'],
   edit_nomina:['treballador','periode','import_brut','import_net','notes'],
   edit_tribut:['organisme','concepte','periode','import','notes'],
 };
@@ -762,7 +788,7 @@ function buildForm(el,form,vals,prefix){
     if(d.t==='select') inp=`<select id="${id}">${d.opts.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`;
     else if(d.t==='textarea') inp=`<textarea id="${id}">${esc(v)}</textarea>`;
     else if(d.t==='check') return `<div class="fg chk full"><input type="checkbox" id="${id}"${v===true?' checked':''}><label for="${id}" style="text-transform:none;font-size:13px;letter-spacing:0">${d.l}</label></div>`;
-    else inp=`<input id="${id}" type="${d.t||'text'}"${d.t==='number'?' step="0.01"':''} value="${esc(v)}">`;
+    else inp=`<input id="${id}" type="${d.t||'text'}"${d.t==='number'?` step="${d.step||'0.01'}"`:''} value="${esc(v)}">`;
     return `<div class="fg${d.full?' full':''}"><label for="${id}">${d.l}${d.req?' *':''}</label>${inp}</div>`;
   }).join('');
   el.querySelectorAll('input,select,textarea').forEach(i=>i.addEventListener('input',()=>{ if(el.id==='nw-fields') renderSugg(); }));
@@ -997,13 +1023,14 @@ function buildReport(key){
     const inP=d=>d&&String(d).slice(0,10)>=repFrom&&String(d).slice(0,10)<=repTo;
     const byDate=(a,b)=>String(a.data_factura).localeCompare(String(b.data_factura))||a.id-b.id;
     const st=r=>{ const f=finInfo(r); return f.fullyPaid?'yes':(f.n?'partly':'no'); };
+    const eurVal=r=>{ const v=num(r.import_factura); if(v==null) return null; if(isEur(r.divisa)) return v; const k=rateOf(r); return k?Math.round(v/k*100)/100:null; };
     const dDecl=r=>r.data_declaracio||r.data_factura, late=r=>r.data_declaracio&&String(r.data_declaracio).slice(0,10)!==String(r.data_factura||'').slice(0,10);
     const e=S.E.filter(r=>inP(r.data_factura)).sort(byDate), rb=S.R.filter(r=>inP(dDecl(r))).sort((a,b)=>String(dDecl(a)).localeCompare(String(dDecl(b)))||a.id-b.id);
     const miss=[...S.E.map(r=>[r,'Issued',r.client]),...S.R.map(r=>[r,'Received',r.proveidor])]
       .filter(([r])=>!finInfo(r).hasInv&&paysFor(r.id).some(m=>inP(m.data))).sort((a,b)=>a[0].id-b[0].id);
     return {title:'Invoices for the gestoria',sel:fmtDate(repFrom)+' to '+fmtDate(repTo),dates:true,sections:[
-      sec('Issued invoices — folder 2. Issued Invoices',['Record','Invoice no.','Invoice date','Customer','Amount','Currency','Collected'],e.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.client,{a:num(r.import_factura)},r.divisa||'EUR',st(r)])),
-      sec('Received invoices — folder 3. Received Invoices',['Record','Invoice no.','Invoice date','Supplier','Amount','Currency','Paid','Note'],rb.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.proveidor,{a:num(r.import_factura)},r.divisa||'EUR',st(r),late(r)?'Late invoice — declared from '+fmtDate(r.data_declaracio):''])),
+      sec('Issued invoices — folder 2. Issued Invoices',['Record','Invoice no.','Invoice date','Customer','Amount','Currency','Rate (1 € =)','Amount in EUR','Collected'],e.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.client,{a:num(r.import_factura)},r.divisa||'EUR',isEur(r.divisa)?'':(rateOf(r)??'missing'),{a:eurVal(r)},st(r)])),
+      sec('Received invoices — folder 3. Received Invoices',['Record','Invoice no.','Invoice date','Supplier','Amount','Currency','Rate (1 € =)','Amount in EUR','Paid','Note'],rb.map(r=>[r.id,r.num_factura||'',fmtDate(r.data_factura),r.proveidor,{a:num(r.import_factura)},r.divisa||'EUR',isEur(r.divisa)?'':(rateOf(r)??'missing'),{a:eurVal(r)},st(r),late(r)?'Late invoice — declared from '+fmtDate(r.data_declaracio):''])),
       sec('Paid in this period but the invoice is still missing',['Record','Type','Customer / supplier','Paid'],miss.map(([r,t,n])=>[r.id,t,n,{a:finInfo(r).paid}])),
     ]};
   }
