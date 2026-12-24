@@ -21,7 +21,19 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 #logo-area{padding:0 20px 18px}
 .logo-main{font-size:18px;font-weight:600;color:var(--blue);letter-spacing:-.3px;line-height:1.1}
 .logo-sub{font-size:10.5px;color:var(--muted);margin-top:4px}
-#nav{padding:4px 10px;flex:1}
+#uw{padding:14px 20px 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.uw-user{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+#uw-avatar{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+#uw-name{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uw-clock{line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+#uw-time{font-size:24px}#uw-sec{font-size:12px;font-weight:300;color:var(--muted)}
+#uw-date{font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
+#uw-weather{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 9px;border:1px solid var(--border);border-radius:10px}
+#uw-weather[hidden]{display:none}
+#uw-wicon{font-size:17px;line-height:1}#uw-temp{font-size:13px;white-space:nowrap}
+.uw-place{margin-left:auto;text-align:right;line-height:1.3;min-width:0}
+#uw-city{font-size:10.5px}#uw-cond{font-size:10px;color:var(--muted)}
+#nav{padding:4px 10px;flex:1 0 auto}
 .nav-sec{font-size:10.5px;font-weight:600;color:#8A929E;letter-spacing:1.2px;padding:22px 12px 8px;text-transform:uppercase}
 .nav-item,.nav-parent{display:flex;align-items:center;gap:12px;padding:9px 12px;color:var(--blue);cursor:pointer;font-size:14px;user-select:none;border-radius:8px;margin-bottom:2px}
 .nav-item:hover,.nav-parent:hover{background:#EEF0F3}
@@ -156,6 +168,12 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 
 <nav id="sidebar">
   <div id="logo-area"><div class="logo-main">PaperTrail</div><div class="logo-sub">Espira</div></div>
+  <div id="uw">
+    <div class="uw-user"><div id="uw-avatar" aria-hidden="true">—</div><div id="uw-name">—</div></div>
+    <div class="uw-clock"><span id="uw-time">--:--</span><span id="uw-sec">:--</span></div>
+    <div id="uw-date">—</div>
+    <div id="uw-weather" hidden><span id="uw-wicon"></span><span id="uw-temp"></span><div class="uw-place"><div id="uw-city"></div><div id="uw-cond"></div></div></div>
+  </div>
   <div id="nav">
     <div class="nav-item on" data-view="dashboard" onclick="switchTab('dashboard')"><svg class="nav-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dashboard</div>
     <div class="nav-sec">Modules</div>
@@ -1150,7 +1168,69 @@ function exportEverything(){
   if(!S.N) toast('Payroll left out: it needs the PIN','inf');
 }
 
+/* ───────── sidebar: user, clock, weather ─────────
+   Time and date are those of the computer that opens the app. The weather city
+   comes from that computer's time zone, so no location permission is needed. */
+function initUserWidget(){
+  const s=getSession(), email=s&&s.user&&s.user.email||'';
+  const w=email.split('@')[0].split(/[._-]+/).filter(Boolean);
+  document.getElementById('uw-name').textContent=w.map(x=>x[0].toUpperCase()+x.slice(1)).join(' ')||'—';
+  document.getElementById('uw-avatar').textContent=(w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase();
+}
+function tickClock(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  document.getElementById('uw-time').textContent=p(d.getHours())+':'+p(d.getMinutes());
+  document.getElementById('uw-sec').textContent=':'+p(d.getSeconds());
+  document.getElementById('uw-date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+}
+function wmo(c,day){
+  if(c===0) return [day?'☀️':'🌙','Clear'];
+  if(c===1) return [day?'🌤️':'🌙','Mostly clear'];
+  if(c===2) return [day?'⛅':'☁️','Partly cloudy'];
+  if(c===3) return ['☁️','Cloudy'];
+  if(c===45||c===48) return ['🌫️','Fog'];
+  if(c>=51&&c<=57) return ['🌦️','Drizzle'];
+  if(c>=61&&c<=67) return ['🌧️','Rain'];
+  if(c>=80&&c<=82) return ['🌧️','Showers'];
+  if((c>=71&&c<=77)||c===85||c===86) return ['❄️','Snow'];
+  if(c>=95) return ['⛈️','Storm'];
+  return ['🌡️','—'];
+}
+// Old zone names some browsers still report → [current zone, city]
+const TZ_OLD={'Asia/Calcutta':['Asia/Kolkata','Kolkata'],'Asia/Katmandu':['Asia/Kathmandu','Kathmandu'],'Asia/Saigon':['Asia/Ho_Chi_Minh','Ho Chi Minh City'],
+  'Asia/Rangoon':['Asia/Yangon','Yangon'],'Europe/Kiev':['Europe/Kyiv','Kyiv'],'America/Buenos_Aires':['America/Argentina/Buenos_Aires','Buenos Aires'],'Asia/Qatar':['Asia/Qatar','Doha']};
+let wxPlace=null;
+async function weatherPlace(){
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+  if(wxPlace&&wxPlace.tz===tz) return wxPlace;
+  if(tz==='Europe/Madrid') return wxPlace={tz,city:'Barcelona',lat:41.3851,lon:2.1734};
+  if(!tz.includes('/')||tz.startsWith('Etc/')) return null;
+  const [zone,city]=TZ_OLD[tz]||[tz,tz.split('/').pop().replace(/_/g,' ')];
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&name='+encodeURIComponent(city));
+  if(!r.ok) throw new Error('geocoding '+r.status);
+  const g=((await r.json()).results||[]).find(x=>x.timezone===zone); // same name elsewhere in the world: ignored
+  return g?wxPlace={tz,city,lat:g.latitude,lon:g.longitude}:null;
+}
+async function loadWeather(){
+  const box=document.getElementById('uw-weather');
+  try{
+    const pl=await weatherPlace();
+    if(!pl){ box.hidden=true; return; }
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pl.lat}&longitude=${pl.lon}&current_weather=true`);
+    if(!r.ok) throw new Error('weather '+r.status);
+    const cw=(await r.json()).current_weather, [ico,txt]=wmo(cw.weathercode,cw.is_day===1);
+    document.getElementById('uw-wicon').textContent=ico;
+    document.getElementById('uw-temp').textContent=Math.round(cw.temperature)+'°C';
+    document.getElementById('uw-city').textContent=pl.city;
+    document.getElementById('uw-cond').textContent=txt;
+    box.hidden=false;
+  }catch(e){ box.hidden=true; console.warn('loadWeather',e.message); }
+}
+
 /* ───────── init ───────── */
+initUserWidget();
+tickClock(); setInterval(tickClock,1000);
+loadWeather(); setInterval(loadWeather,15*60*1000);
 initFilters();
 initSearch();
 loadAll();
