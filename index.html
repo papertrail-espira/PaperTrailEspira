@@ -22,7 +22,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 .logo-main{font-size:18px;font-weight:600;color:var(--blue);letter-spacing:-.3px;line-height:1.1}
 .logo-sub{font-size:10.5px;color:var(--muted);margin-top:4px}
 #uw{padding:14px 20px 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.uw-user{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.uw-user{width:100%;border:0;background:none;padding:0;font-family:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:9px;margin-bottom:12px}
 #uw-avatar{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
 #uw-name{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uw-clock{line-height:1;text-align:center;font-variant-numeric:tabular-nums}
@@ -169,7 +169,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 <nav id="sidebar">
   <div id="logo-area"><div class="logo-main">PaperTrail</div><div class="logo-sub">Espira</div></div>
   <div id="uw">
-    <div class="uw-user"><div id="uw-avatar" aria-hidden="true">—</div><div id="uw-name">—</div></div>
+    <button type="button" class="uw-user" onclick="renameUser()" title="Click to change the name shown"><span id="uw-avatar" aria-hidden="true">—</span><span id="uw-name">—</span></button>
     <div class="uw-clock"><span id="uw-time">--:--</span><span id="uw-sec">:--</span></div>
     <div id="uw-date">—</div>
     <div id="uw-weather" hidden><span id="uw-wicon"></span><span id="uw-temp"></span><div class="uw-place"><div id="uw-city"></div><div id="uw-cond"></div></div></div>
@@ -1173,9 +1173,17 @@ function exportEverything(){
    comes from that computer's time zone, so no location permission is needed. */
 function initUserWidget(){
   const s=getSession(), email=s&&s.user&&s.user.email||'';
-  const w=email.split('@')[0].split(/[._-]+/).filter(Boolean);
-  document.getElementById('uw-name').textContent=w.map(x=>x[0].toUpperCase()+x.slice(1)).join(' ')||'—';
+  const own=localStorage.getItem('pt_name:'+email); // name typed by the user, kept in this browser
+  const w=own?own.split(/\s+/):email.split('@')[0].split(/[._-]+/).filter(Boolean);
+  document.getElementById('uw-name').textContent=own||w.map(x=>x[0].toUpperCase()+x.slice(1)).join(' ')||'—';
   document.getElementById('uw-avatar').textContent=(w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase();
+}
+function renameUser(){
+  const s=getSession(), email=s&&s.user&&s.user.email||'';
+  const n=prompt('Name to show on this computer (leave empty to use the email name):',document.getElementById('uw-name').textContent);
+  if(n===null) return;
+  if(n.trim()) localStorage.setItem('pt_name:'+email,n.trim().slice(0,40)); else localStorage.removeItem('pt_name:'+email);
+  initUserWidget();
 }
 function tickClock(){
   const d=new Date(), p=n=>String(n).padStart(2,'0');
