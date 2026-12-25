@@ -448,7 +448,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 <div class="overlay" id="modal-pin">
   <div class="modal" style="max-width:360px">
     <div class="modal-hdr"><h3>PIN to save changes</h3><button class="modal-close" aria-label="Close" onclick="pinAnswer(false)">&times;</button></div>
-    <div class="modal-body"><div class="fg"><label for="edit-pin">PIN</label><input type="password" id="edit-pin" autocomplete="off" onkeydown="if(event.key==='Enter')pinAnswer(true)"></div></div>
+    <div class="modal-body"><div class="fg"><label for="edit-pin">PIN</label><input type="text" inputmode="numeric" id="edit-pin" name="edit-code" autocomplete="off" onkeydown="if(event.key==='Enter')pinAnswer(true)"></div></div>
     <div class="modal-ftr"><div style="flex:1"></div>
       <button class="btn btn-secondary" onclick="pinAnswer(false)">Cancel</button>
       <button class="btn btn-primary" onclick="pinAnswer(true)">OK</button></div>
@@ -799,12 +799,11 @@ function askEditPin(){
   return new Promise(res=>{ pinResolve=res; const i=document.getElementById('edit-pin'); i.value=''; document.getElementById('modal-pin').classList.add('open'); setTimeout(()=>i.focus(),50); });
 }
 function pinAnswer(ok){
-  const v=document.getElementById('edit-pin').value;
+  const i=document.getElementById('edit-pin');
+  if(ok&&i.value.trim()!==EDIT_PIN){ toast('Wrong PIN — try again','err'); i.select(); return; }
   closeModal('modal-pin');
   if(!pinResolve) return; const r=pinResolve; pinResolve=null;
-  if(!ok) return r(false);
-  if(v!==EDIT_PIN){ toast('Wrong PIN — nothing saved','err'); return r(false); }
-  r(true);
+  r(ok);
 }
 
 /* ───────── row actions (edit · duplicate · delete) ───────── */
