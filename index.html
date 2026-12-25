@@ -313,6 +313,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <p><b>Search</b>: every screen has a search box (magnifier) at the top. Type a record number (e.g. 86) to find that record, or any word: customer, supplier, invoice number, amount. Click × to clear it.</p>
       <p>Each bank movement also needs a number, including transfers between Espira's own accounts, bank fees and interest.</p>
       <p>When a transfer receipt shows bank fees that are already inside the amount on the statement (commission, exchange fee, NO SEPA…), type them in <b>Bank fees</b> and <b>Fees detail</b> of that movement. Do not create a separate line for them. Only tick <b>This whole line is a bank fee</b> when the fee is a line of its own on the statement.</p>
+      <p>In <b>Fees paid by</b>, say who bears them. Example, invoice of 1,005 € and fee of 5.21 €: if we send 1,005 € and the supplier receives 999.79 €, choose <b>Supplier / customer</b>; if we send 1,010.21 € so that the supplier receives the full 1,005 €, choose <b>Espira</b>. The invoice counts as paid in both cases.</p>
     </div></div>
 
     <div class="card"><div class="card-h">3 · Adding a new document — button “+ New”</div><div class="help-b">
@@ -520,16 +521,26 @@ function rateOf(row){ const r=Number(row.tipus_canvi); return r>0?r:null; }
 // `import` is the statement line; `despeses` are bank fees already inside it.
 // The counterparty got (money out) the line minus the fees, or paid (money in) the line plus the fees.
 function netOf(m){ const a=Math.abs(Number(m.import||0)), f=Math.abs(Number(m.despeses||0)); return Number(m.import)<0?a-f:a+f; }
+// Who bears those fees (despeses_qui): Espira (default) or the other party.
+// Paid by the other party: the whole line settles the invoice, although the supplier received less.
+const FEE_OTHER='Supplier / customer';
+function feeByOther(m){ return m.despeses_qui===FEE_OTHER; }
+function settledBy(m){ return feeByOther(m)?Math.abs(Number(m.import||0)):netOf(m); }
+function feeWho(m){ return feeByOther(m)?(Number(m.import)<0?'supplier':'customer'):'Espira'; }
+function feeLine(m){
+  if(!Number(m.despeses)) return '';
+  return `<div class="na" style="font-size:11px" title="${esc(m.despeses_detall||'')}">incl. fees ${eur(m.despeses,m.divisa)} · paid by ${feeWho(m)}<br>${Number(m.import)<0?'received':'before fees'} ${eur(netOf(m),m.divisa)}</div>`;
+}
 function inRecCur(m,row){                       // movement amount, in the record's currency
-  if((m.divisa||'EUR')===(row.divisa||'EUR')) return netOf(m);
+  if((m.divisa||'EUR')===(row.divisa||'EUR')) return settledBy(m);
   if(m.import_divisa!=null) return Math.abs(Number(m.import_divisa));
   const r=rateOf(row);
-  if(isEur(m.divisa)&&r) return netOf(m)*r;
-  return netOf(m);
+  if(isEur(m.divisa)&&r) return settledBy(m)*r;
+  return settledBy(m);
 }
 function inEur(m,row){                          // movement amount, in EUR
-  if(isEur(m.divisa)) return netOf(m);
-  const r=rateOf(row); return r?netOf(m)/r:null;
+  if(isEur(m.divisa)) return settledBy(m);
+  const r=rateOf(row); return r?settledBy(m)/r:null;
 }
 function feesOf(m){ return m.es_comissio?Math.abs(Number(m.import||0)):Math.abs(Number(m.despeses||0)); }
 function finInfo(row){
@@ -763,9 +774,9 @@ function renderBank(){
   const rows=bankRows(curBank);
   document.getElementById('bank-bulk').innerHTML=curBank==='__none'&&rows.length?`<div class="card" style="padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Assign a bank to all ${rows.length} movements below</b><select id="bulk-bank" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit">${BANKS.map(b=>`<option>${b}</option>`).join('')}</select><button class="btn btn-primary btn-sm" onclick="bulkAssign()">Assign</button></div>`:'';
   const inn=rows.filter(m=>Number(m.import)>0).reduce((s,m)=>s+Number(m.import),0), out=rows.filter(m=>Number(m.import)<0).reduce((s,m)=>s+Number(m.import),0);
-  document.getElementById('stats-bank').innerHTML=statTile('Movements',rows.length)+statTile('Money in',eur(inn))+statTile('Money out',eur(out))+statTile('Bank fees',eur(rows.reduce((s,m)=>s+feesOf(m),0)))+statTile('Without record',rows.filter(m=>m.registre_id==null).length,rows.some(m=>m.registre_id==null))+statTile('Without document',rows.filter(m=>!(m.document||'').trim()).length,rows.some(m=>!(m.document||'').trim()));
+  document.getElementById('stats-bank').innerHTML=statTile('Movements',rows.length)+statTile('Money in',eur(inn))+statTile('Money out',eur(out))+statTile('Fees paid by Espira',eur(rows.filter(m=>!feeByOther(m)).reduce((s,m)=>s+feesOf(m),0)))+statTile('Fees paid by others',eur(rows.filter(feeByOther).reduce((s,m)=>s+feesOf(m),0)))+statTile('Without record',rows.filter(m=>m.registre_id==null).length,rows.some(m=>m.registre_id==null))+statTile('Without document',rows.filter(m=>!(m.document||'').trim()).length,rows.some(m=>!(m.document||'').trim()));
   document.getElementById('tbl-bank').innerHTML=`<table class="main-tbl"><thead><tr><th>Date</th><th>Description</th><th class="amt">Amount</th><th>Record</th><th>What it is</th><th>Document</th><th></th></tr></thead><tbody>${
-    rows.length?rows.map(m=>`<tr class="click${m.notes?' has-notes':''}" onclick="openMovement(${m.id})"><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}${notesBadge(m.notes)}</td><td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}${Number(m.despeses)?`<div class="na" style="font-size:11px" title="${esc(m.despeses_detall||'')}">incl. fees ${eur(m.despeses,m.divisa)}</div>`:''}</td><td>${m.registre_id!=null?chip('rec',m.registre_id):chip('miss','none')}</td><td>${movWhat(m)}</td><td class="na">${(m.document||'').trim()?esc(m.document):chip('miss','missing')}</td>${acts('mov',m.id)}</tr>`).join('')
+    rows.length?rows.map(m=>`<tr class="click${m.notes?' has-notes':''}" onclick="openMovement(${m.id})"><td>${fmtDate(m.data)}</td><td>${esc(m.descripcio||'')}${notesBadge(m.notes)}</td><td class="amt ${Number(m.import)<0?'neg':'pos'}">${eur(m.import,m.divisa)}${feeLine(m)}</td><td>${m.registre_id!=null?chip('rec',m.registre_id):chip('miss','none')}</td><td>${movWhat(m)}</td><td class="na">${(m.document||'').trim()?esc(m.document):chip('miss','missing')}</td>${acts('mov',m.id)}</tr>`).join('')
     :'<tr><td colspan="7" class="empty">No movements yet.</td></tr>'}</tbody></table>`;
 }
 
@@ -837,7 +848,7 @@ const F={
   banc:{l:'Bank',t:'select',opts:BANKS}, data:{l:'Date',t:'date'}, mdesc:{l:'Description (as in the statement)',full:1,key:'descripcio'},
   mimport:{l:'Amount (negative = money out)',t:'number',key:'import',req:1},
   import_divisa:{l:'Same amount in the invoice currency, if different (e.g. USD)',t:'number'}, es_comissio:{l:'This whole line is a bank fee (not counted as payment)',t:'check',full:1},
-  despeses:{l:'Bank fees already included in this amount (€)',t:'number'}, despeses_detall:{l:'Fees detail (e.g. Commission 70 + NO SEPA 1.09)'},
+  despeses:{l:'Bank fees already included in this amount (€)',t:'number'}, despeses_qui:{l:'Fees paid by',t:'select',opts:['Espira',FEE_OTHER]}, despeses_detall:{l:'Fees detail (e.g. Commission 70 + NO SEPA 1.09)'},
   notes:{l:'Notes',t:'textarea',full:1},
 };
 const FORMS={
@@ -846,7 +857,7 @@ const FORMS={
   new_rebuda:['proveidor','descripcio','data_factura','num_factura','import_factura','divisa','tipus_canvi','data_declaracio','notes'],
   new_nomina:['treballador','periode','import_brut','import_net','notes'],
   new_tribut:['organisme','concepte','periode','import','notes'],
-  new_mov:['banc','data','mimport','import_divisa','mdesc','despeses','despeses_detall','es_comissio','notes'],
+  new_mov:['banc','data','mimport','import_divisa','mdesc','despeses','despeses_qui','despeses_detall','es_comissio','notes'],
   edit_emesa:['client','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','tipus_canvi','notes'],
   edit_rebuda:['proveidor','descripcio','data_proforma','num_proforma','import_proforma','data_factura','num_factura','import_factura','divisa','tipus_canvi','data_declaracio','notes'],
   edit_nomina:['treballador','periode','import_brut','import_net','notes'],
@@ -1077,9 +1088,9 @@ async function deleteRecord(){
 
 /* ───────── Lists / reports ───────── */
 function sec(h,cols,rows){ return {h,cols,rows}; }
-function movRowsFor(list){ return list.map(m=>[fmtDate(m.data),m.descripcio||'',{a:m.import==null?null:Number(m.import)},m.registre_id??'',m.registre_id==null?'Not identified yet':((recInfo(m.registre_id)||{}).type||'')+' · '+((recInfo(m.registre_id)||{}).name||'')+(m.es_comissio?' (bank fee)':'')]); }
+function movRowsFor(list){ return list.map(m=>[fmtDate(m.data),m.descripcio||'',{a:m.import==null?null:Number(m.import)},m.registre_id??'',m.registre_id==null?'Not identified yet':((recInfo(m.registre_id)||{}).type||'')+' · '+((recInfo(m.registre_id)||{}).name||'')+(m.es_comissio?' (bank fee)':''),feesOf(m)?{a:feesOf(m)}:'',feesOf(m)?feeWho(m):'']); }
 function buildReport(key){
-  const MOVC=['Date','Description','Amount','Record','What it is'];
+  const MOVC=['Date','Description','Amount','Record','What it is','Bank fees','Fees paid by'];
   if(key==='pending'){
     const e=pendingRows('emesa'), r=pendingRows('rebuda');
     return {title:'Pending documents',sections:[
@@ -1151,7 +1162,7 @@ function exportView(which){
   if(which==='emeses'||which==='rebudes'){ const k=which==='emeses'?'emesa':'rebuda'; name=which==='emeses'?'Issued invoices':'Received invoices'; aoa=[['No.',k==='emesa'?'Customer':'Supplier','Description','Proforma no.','Proforma date','Invoice no.','Invoice date','Amount','Currency',k==='emesa'?'Collected':'Paid','Status','Notes']]; invRows(k).forEach(r=>{ const f=finInfo(r); aoa.push([r.id,k==='emesa'?r.client:r.proveidor,r.descripcio,r.num_proforma,fmtDate(r.data_proforma),r.num_factura,fmtDate(r.data_factura),f.due,r.divisa,f.paid,f.complete?'Complete':'Pending: '+missingText(k,f),r.notes]); }); }
   if(which==='nomines'){ if(!S.N) return; name='Payroll'; aoa=[['No.','Worker','Period','Gross','Net','Payment','Notes']]; S.N.forEach(n=>aoa.push([n.id,n.treballador,n.periode,num(n.import_brut),num(n.import_net),simplePay(n.id).txt,n.notes])); }
   if(which==='tributs'){ name='Taxes'; aoa=[['No.','Organisme','Concept','Period','Amount','Payment','Notes']]; taxRows(trOrg).forEach(t=>aoa.push([t.id,t.organisme,t.concepte,t.periode,num(t.import),simplePay(t.id).txt,t.notes])); }
-  if(which==='bank'){ name=curBank==='__none'?'No bank':curBank; aoa=[['Date','Description','Amount','Record','What it is','Document']]; { const br=bankRows(curBank); movRowsFor(br).forEach((r,i)=>aoa.push([...r.map(xl),br[i].document||''])); } }
+  if(which==='bank'){ name=curBank==='__none'?'No bank':curBank; aoa=[['Date','Description','Amount','Record','What it is','Bank fees','Fees paid by','Document']]; { const br=bankRows(curBank); movRowsFor(br).forEach((r,i)=>aoa.push([...r.map(xl),br[i].document||''])); } }
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),name.slice(0,31));
   XLSX.writeFile(wb,'papertrail_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.xlsx');
 }
