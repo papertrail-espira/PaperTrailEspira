@@ -198,7 +198,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   <div id="sidebar-ftr">
     <a class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:10px;justify-content:center" href="https://drive.google.com/drive/folders/1hHQqQeQ0I9aRo5jPgNrRzAw9HXVxyzq8" target="_blank" rel="noopener">Documents folder</a>
     <span class="who">Signed in as <span id="user-email">—</span></span>
-    <button class="btn btn-secondary btn-sm" onclick="doLogout()" style="width:100%">Sign out</button>
+    <button class="btn btn-secondary btn-sm" onclick="doLogout()" style="width:100%;justify-content:center">Sign out</button>
   </div>
 </nav>
 
@@ -283,11 +283,11 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <div class="blk"><div class="blk-h">INVOICES</div>
         <button data-rep="invoices" onclick="showReport('invoices')">Invoices for the gestoria</button></div>
       <div class="blk"><div class="blk-h">BANKS</div>
+        <button data-rep="records" onclick="showReport('records')">All records by number</button>
         <button data-rep="bank:BKT EUR" onclick="showReport('bank:BKT EUR')">BKT EUR movements</button>
         <button data-rep="bank:BKT USD" onclick="showReport('bank:BKT USD')">BKT USD movements</button>
         <button data-rep="bank:BSAN" onclick="showReport('bank:BSAN')">BSAN movements</button>
-        <button data-rep="bank:WISE" onclick="showReport('bank:WISE')">WISE movements</button>
-        <button data-rep="records" onclick="showReport('records')">All records by number</button></div>
+        <button data-rep="bank:WISE" onclick="showReport('bank:WISE')">WISE movements</button></div>
       <div class="blk"><div class="blk-h">PAYROLL <svg aria-hidden="true" style="margin-left:auto" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg> PIN</div>
         <button data-rep="payroll" onclick="showReport('payroll')">Payroll movements</button>
         <button data-rep="payroll-emp" onclick="showReport('payroll-emp')">Payroll of one employee</button></div>
