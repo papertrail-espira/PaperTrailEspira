@@ -28,6 +28,9 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;ba
 .uw-clock{line-height:1;text-align:center;font-variant-numeric:tabular-nums}
 #uw-time{font-size:24px}#uw-sec{font-size:12px;font-weight:300;color:var(--muted)}
 #uw-date{font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
+#uw2{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:7px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#uw2-city{appearance:none;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;padding:1px 2px;border-radius:4px;text-align:center;field-sizing:content;max-width:130px}
+#uw2-city:hover{background:#EEF0F3}
 #uw-weather{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 9px;border:1px solid var(--border);border-radius:10px}
 #uw-weather[hidden]{display:none}
 #uw-wicon{font-size:17px;line-height:1}#uw-temp{font-size:13px;white-space:nowrap}
@@ -174,6 +177,7 @@ td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <button type="button" class="uw-user" onclick="renameUser()" title="Click to change the name shown"><span id="uw-avatar" aria-hidden="true">—</span><span id="uw-name">—</span></button>
     <div class="uw-clock"><span id="uw-time">--:--</span><span id="uw-sec">:--</span></div>
     <div id="uw-date">—</div>
+    <div id="uw2"><select id="uw2-city" aria-label="Second clock" title="Click to choose the second clock" onchange="setClock2(this.value)"></select><span id="uw2-time"></span></div>
     <div id="uw-weather" hidden><span id="uw-wicon"></span><span id="uw-temp"></span><div class="uw-place"><div id="uw-city"></div><div id="uw-cond"></div></div></div>
   </div>
   <div id="nav">
@@ -1197,11 +1201,36 @@ function renameUser(){
   if(n.trim()) localStorage.setItem('pt_name:'+email,n.trim().slice(0,40)); else localStorage.removeItem('pt_name:'+email);
   initUserWidget();
 }
+// Second clock (small, grey). Until the user chooses, it is Barcelona, and only when the
+// computer is in another time zone. The choice is kept in this browser.
+const HOME_TZ='Europe/Madrid';
+const CLOCK2=[['Barcelona',HOME_TZ],['London','Europe/London'],['Istanbul','Europe/Istanbul'],['Riyadh','Asia/Riyadh'],['Doha','Asia/Qatar'],['Kuwait','Asia/Kuwait'],['Tehran','Asia/Tehran'],
+  ['Dubai','Asia/Dubai'],['Muscat','Asia/Muscat'],['Mumbai','Asia/Kolkata'],['Shanghai','Asia/Shanghai'],['New York','America/New_York']];
+function clock2Tz(){
+  const v=localStorage.getItem('pt_clock2');
+  if(v==='none') return '';
+  if(CLOCK2.some(c=>c[1]===v)) return v;
+  return Intl.DateTimeFormat().resolvedOptions().timeZone===HOME_TZ?'':HOME_TZ;
+}
+function setClock2(v){ // turned off at home: back to automatic, so Barcelona appears when travelling
+  if(!v&&Intl.DateTimeFormat().resolvedOptions().timeZone===HOME_TZ) localStorage.removeItem('pt_clock2');
+  else localStorage.setItem('pt_clock2',v||'none');
+  tickClock();
+}
+function tickClock2(now){
+  const tz=clock2Tz(), sel=document.getElementById('uw2-city');
+  if(!sel.options.length) sel.innerHTML='<option value=""></option>'+CLOCK2.map(([n,z])=>`<option value="${z}">${n}</option>`).join('');
+  if(document.activeElement!==sel||sel.value===tz){ sel.value=tz; sel.options[0].textContent=tz?'No second clock':'+ Second clock'; }
+  if(!tz){ document.getElementById('uw2-time').textContent=''; return; }
+  const day=o=>now.toLocaleDateString('en-GB',{weekday:'short',...o}), there=day({timeZone:tz});
+  document.getElementById('uw2-time').textContent=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tz})+(there!==day({})?' '+there:'');
+}
 function tickClock(){
   const d=new Date(), p=n=>String(n).padStart(2,'0');
   document.getElementById('uw-time').textContent=p(d.getHours())+':'+p(d.getMinutes());
   document.getElementById('uw-sec').textContent=':'+p(d.getSeconds());
   document.getElementById('uw-date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  tickClock2(d);
 }
 function wmo(c,day){
   if(c===0) return [day?'☀️':'🌙','Clear'];
